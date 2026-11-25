@@ -9,6 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)   # generate moc_*.cpp untuk Q_OBJECT
 set(CMAKE_AUTOUIC ON)   # generate ui_*.h dari file .ui
 set(CMAKE_AUTORCC ON)   # compile file .qrc
+set(CMAKE_AUTOUIC_SEARCH_PATHS "${CMAKE_CURRENT_SOURCE_DIR}/ui")
 
 # Cari Qt6 (atau Qt5 jika pakai versi lama)
 find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
@@ -27,7 +28,11 @@ set(HEADERS
 )
 
 set(UI_FILES
-    src/mainWindow.ui
+    ui/mainWindow.ui
+    ui/homePage.ui
+    ui/budgetPage.ui
+    ui/transactionPage.ui
+    ui/addExpensePage.ui
 )
 
 set(RESOURCE_FILES

@@ -1,0 +1,366 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>430</width>
+    <height>780</height>
+   </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>360</width>
+    <height>640</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>Money Tracker</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">/* ===== GLOBAL THEME ===== */
+QMainWindow, QWidget#centralwidget, QScrollArea, QWidget#scrollContent {
+    background-color: #f2e8cf;
+    color: #263a32;
+    font-family: "Jersey 25", "Consolas", monospace;
+}
+
+QScrollArea {
+    border: none;
+}
+
+/* ===== HEADER ===== */
+QFrame#headerFrame {
+    background-color: #f2e8cf;
+    border-top: 3px solid #263a32;
+    border-bottom: 3px solid #263a32;
+}
+
+QLabel#lblAppTitle {
+    font-size: 34px;
+    font-weight: bold;
+    color: #263a32;
+}
+
+QLabel#lblAppSubtitle {
+    font-size: 15px;
+    color: #263a32;
+}
+
+/* ===== BOTTOM NAVIGATION ===== */
+QFrame#navFrame {
+    background-color: #263a32;
+}
+
+QPushButton.navBtn {
+    background-color: transparent;
+    border: none;
+    border-radius: 12px;
+    color: #f2e8cf;
+    font-size: 14px;
+    padding: 8px 16px;
+}
+
+QPushButton.navBtn:hover {
+    background-color: #474f3d;
+}
+
+QPushButton.navBtn:checked {
+    background-color: #a8c686;
+    color: #263a32;
+    font-weight: bold;
+}
+
+/* ===== SECTION HEADINGS &amp; RULES ===== */
+QLabel.sectionTitle {
+    font-size: 21px;
+    font-weight: bold;
+    color: #263a32;
+}
+
+QFrame.thickRule {
+    background-color: #474f3d;
+    border-radius: 3px;
+    min-height: 6px;
+    max-height: 6px;
+}
+
+QFrame.thinRule {
+    background-color: #474f3d;
+    border-radius: 1px;
+    min-height: 3px;
+    max-height: 3px;
+}
+
+/* ===== MONTHLY CARD ===== */
+QFrame#monthlyCard {
+    background-color: #263a32;
+    border: 4px solid #a85c4b;
+    border-radius: 16px;
+}
+
+QFrame#monthlyCard QLabel {
+    color: #d99b59;
+    background-color: transparent;
+}
+
+QLabel#lblMonthBadge {
+    background-color: #a8c686;
+    color: #263a32;
+    border-radius: 10px;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+QLabel#lblCardAmount {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* ===== PROGRESS BARS ===== */
+QProgressBar {
+    background-color: #474f3d;
+    border: none;
+    border-radius: 6px;
+    text-align: center;
+    color: transparent;
+}
+
+QProgressBar::chunk {
+    background-color: #a8c686;
+    border-radius: 6px;
+}
+
+/* ===== BUTTONS ===== */
+QPushButton.pillActionBtn {
+    background-color: #a8c686;
+    color: #263a32;
+    border: none;
+    border-radius: 15px;
+    font-size: 18px;
+    font-weight: bold;
+    min-height: 30px;
+}
+
+QPushButton.pillActionBtn:hover {
+    background-color: #96b872;
+}
+
+QPushButton#btnViewAll, QPushButton#btnBack {
+    background-color: transparent;
+    border: none;
+    color: #263a32;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+QPushButton#btnBack {
+    font-size: 20px;
+    text-align: left;
+}
+
+/* ===== PIE CARD ===== */
+QFrame#pieCard {
+    background-color: #f2e8cf;
+    border: 4px solid #263a32;
+    border-radius: 22px;
+}
+
+QLabel#lblPiePercent {
+    color: #a85c4b;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+/* ===== FORM INPUTS (ADD EXPENSE) ===== */
+QLabel.formLabel {
+    font-size: 20px;
+    color: #263a32;
+}
+
+QLineEdit, QComboBox, QDateEdit {
+    background-color: #f2e8cf;
+    color: #263a32;
+    border: 2px solid #263a32;
+    border-radius: 14px;
+    padding: 2px 12px;
+    font-size: 15px;
+    min-height: 28px;
+}
+
+QLineEdit:focus, QComboBox:focus, QDateEdit:focus {
+    border: 2px solid #a8c686;
+}
+
+QComboBox::drop-down, QDateEdit::drop-down {
+    border: none;
+    width: 24px;
+}
+</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QVBoxLayout" name="mainVerticalLayout">
+    <property name="spacing">
+     <number>0</number>
+    </property>
+    <property name="leftMargin">
+     <number>0</number>
+    </property>
+    <property name="topMargin">
+     <number>0</number>
+    </property>
+    <property name="rightMargin">
+     <number>0</number>
+    </property>
+    <property name="bottomMargin">
+     <number>0</number>
+    </property>
+    <item>
+     <widget class="QFrame" name="headerFrame">
+      <property name="minimumSize">
+       <size>
+        <width>0</width>
+        <height>92</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>16777215</width>
+        <height>92</height>
+       </size>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::NoFrame</enum>
+      </property>
+      <layout class="QVBoxLayout" name="headerLayout">
+       <property name="spacing">
+        <number>2</number>
+       </property>
+       <property name="leftMargin">
+        <number>20</number>
+       </property>
+       <property name="topMargin">
+        <number>12</number>
+       </property>
+       <property name="rightMargin">
+        <number>20</number>
+       </property>
+       <property name="bottomMargin">
+        <number>10</number>
+       </property>
+       <item>
+        <widget class="QLabel" name="lblAppTitle">
+         <property name="text">
+          <string>MONEY TRACKER</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="lblAppSubtitle">
+         <property name="text">
+          <string>Total Budget</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QStackedWidget" name="stackedWidget"/>
+    </item>
+    <item>
+     <widget class="QFrame" name="navFrame">
+      <property name="minimumSize">
+       <size>
+        <width>0</width>
+        <height>68</height>
+       </size>
+      </property>
+      <property name="maximumSize">
+       <size>
+        <width>16777215</width>
+        <height>68</height>
+       </size>
+      </property>
+      <property name="frameShape">
+       <enum>QFrame::NoFrame</enum>
+      </property>
+      <layout class="QHBoxLayout" name="navLayout">
+       <property name="leftMargin">
+        <number>24</number>
+       </property>
+       <property name="rightMargin">
+        <number>24</number>
+       </property>
+       <item>
+        <widget class="QPushButton" name="btnNavHome">
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
+         </property>
+         <property name="text">
+          <string>Home</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+         <property name="autoExclusive">
+          <bool>true</bool>
+         </property>
+         <property name="class" stdset="0">
+          <string>navBtn</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnNavBudget">
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
+         </property>
+         <property name="text">
+          <string>Budget</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="autoExclusive">
+          <bool>true</bool>
+         </property>
+         <property name="class" stdset="0">
+          <string>navBtn</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="btnNavTransactions">
+         <property name="cursor">
+          <cursorShape>PointingHandCursor</cursorShape>
+         </property>
+         <property name="text">
+          <string>History</string>
+         </property>
+         <property name="checkable">
+          <bool>true</bool>
+         </property>
+         <property name="autoExclusive">
+          <bool>true</bool>
+         </property>
+         <property name="class" stdset="0">
+          <string>navBtn</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

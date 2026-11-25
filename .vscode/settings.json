@@ -1,0 +1,10 @@
+{
+    "cmake.cmakePath": "C:/Qt/Tools/CMake_64/bin/cmake.exe",
+    "cmake.generator": "Ninja",
+    "cmake.ninjaPath": "C:/Qt/Tools/Ninja/ninja.exe",
+    "cmake.configureArgs": [
+        "-DCMAKE_MAKE_PROGRAM:FILEPATH=C:/Qt/Tools/Ninja/ninja.exe",
+        "-DCMAKE_CXX_COMPILER:FILEPATH=C:/Qt/Tools/mingw1310_64/bin/g++.exe"
+    ],
+    "cmake.buildDirectory": "${workspaceFolder}/build"
+}
