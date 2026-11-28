@@ -1,0 +1,44 @@
+#pragma once
+#include <memory>
+#include <vector>
+#include <QUuid>
+#include "ExpenseRules.h"
+#include "IBudgetRepository.h"
+#include "IExpenseRepository.h"
+#include "Result.h"
+
+class ExpenseService {
+public:
+    using Rules = std::vector<std::unique_ptr<IExpenseRule>>;
+
+    ExpenseService(IBudgetRepository& budgets, IExpenseRepository& expenses, Rules rules)
+        : m_budgets(budgets), m_expenses(expenses), m_rules(std::move(rules)) {}
+
+    Result<Expense> addExpense(const QString& categoryId, Money amount, const QDate& date,
+                               const QString& note = {}) {
+        if (!date.isValid()) return Result<Expense>::failure("Invalid date.");
+        const QString month = monthKey(date);
+
+        auto budget = m_budgets.find(month);
+        if (!budget) return Result<Expense>::failure("No budget set for that month.");
+        const Category* cat = budget->findCategory(categoryId);
+        if (!cat) return Result<Expense>::failure("Category not found.");
+
+        Expense e{QUuid::createUuid().toString(QUuid::WithoutBraces), categoryId, amount, date, note};
+        const Money spent = spentByCategory(m_expenses.findByMonth(month)).value(categoryId, 0);
+
+        for (const auto& rule : m_rules) {
+            const auto s = rule->validate(*cat, spent, e);
+            if (!s.ok()) return Result<Expense>::failure(s.error);
+        }
+        if (!m_expenses.add(e)) return Result<Expense>::failure("Failed to save data.");
+        return Result<Expense>::success(e);
+    }
+
+    QList<Expense> historyByDate(const QDate& date) const { return m_expenses.findByDate(date); }
+
+private:
+    IBudgetRepository&  m_budgets;
+    IExpenseRepository& m_expenses;
+    Rules               m_rules;
+};

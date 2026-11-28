@@ -25,6 +25,17 @@ set(SOURCES
 
 set(HEADERS
     src/mainWindow.h
+    src/BudgetService.h
+    src/ExpenseRules.h
+    src/ExpenseService.h
+    src/IBudgetRepository.h
+    src/IExpenseRepository.h
+    src/JsonBudgetRepository.h
+    src/JsonExpenseRepository.h
+    src/JsonFileStore.h
+    src/Models.h
+    src/ReportService.h
+    src/Result.h
 )
 
 set(UI_FILES
