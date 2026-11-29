@@ -9,7 +9,8 @@ using Money = qint64;
 struct Category {
     QString id;
     QString name;
-    Money limit = 0;     
+    Money limit = 0;
+    QString iconKey = "other";
 };
 
 struct Budget {
@@ -34,6 +35,7 @@ struct Budget {
 struct Expense {
     QString id;
     QString categoryId;
+    QString name;
     Money amount = 0;
     QDate date;
     QString note;

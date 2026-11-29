@@ -10,11 +10,7 @@ public:
     bool add(const Expense& e) override {
         auto root = m_store.read();
         auto arr = root.value("expenses").toArray();
-        arr.append(QJsonObject{{"id", e.id},
-                               {"categoryId", e.categoryId},
-                               {"amount", e.amount},
-                               {"date", e.date.toString(Qt::ISODate)},
-                               {"note", e.note}});
+        arr.append(QJsonObject{{"id", e.id}, {"categoryId", e.categoryId}, {"name", e.name}, {"amount", e.amount}, {"date", e.date.toString(Qt::ISODate)}, {"note", e.note}});
         root["expenses"] = arr;
         return m_store.write(root);
     }
@@ -34,6 +30,7 @@ private:
         for (const auto& v : m_store.read().value("expenses").toArray()) {
             const auto o = v.toObject();
             Expense e{o.value("id").toString(), o.value("categoryId").toString(),
+                      o.value("name").toString(),
                       o.value("amount").toInteger(),
                       QDate::fromString(o.value("date").toString(), Qt::ISODate),
                       o.value("note").toString()};

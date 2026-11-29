@@ -2,15 +2,22 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QWidget>
+#include <QDate>
+#include <QLineEdit>
+#include <QComboBox>
+
+#include "customWidgets.h"
+#include "BudgetService.h"
+#include "ExpenseService.h"
+#include "ReportService.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
 class HomePage;
 class BudgetPage;
-class TransactionsPage;
-class AddExpensePage;
+class ExpensesPage;
+class NewExpensesPage;
 }
 QT_END_NAMESPACE
 
@@ -19,24 +26,51 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 
 public:
-    explicit MainWindow(QWidget *parent = nullptr);
+    explicit MainWindow(BudgetService &budgets,
+                        ExpenseService &expenses,
+                        ReportService &reports,
+                        QWidget *parent = nullptr);
     ~MainWindow();
 
 private:
-    void goToPage(int index);
+    // Setup & Refresh UI
+    void setupNavigation();
+    void setupBudgetSubPages();
+    void refreshAllUI(bool animateCharts = true);
+    void refreshCategoryPage(int pageIndex);
+    void rebuildPaginationButtons();
+    void refreshExpensesList(const QDate &filterDate);
+    void updateCalendarHighlights();
+    void populateExpenseCategoriesForDate(const QDate &date);
+
+    // Helpers
+    QString currentMonthKey() const;
+    QString formatRupiah(qint64 value) const;
+    qint64 parseAmount(const QString &raw) const;
+
+    BudgetService &m_budgets;
+    ExpenseService &m_expenses;
+    ReportService &m_reports;
 
     Ui::MainWindow *ui;
     Ui::HomePage *homeUi;
     Ui::BudgetPage *budgetUi;
-    Ui::TransactionsPage *transactionsUi;
-    Ui::AddExpensePage *addExpenseUi;
+    Ui::ExpensesPage *expensesUi;
+    Ui::NewExpensesPage *newExpensesUi;
 
-    QWidget *homePageWidget;
-    QWidget *budgetPageWidget;
-    QWidget *transactionsPageWidget;
-    QWidget *addExpensePageWidget;
+    AnimatedStackedWidget *mainStack;
+    AnimatedStackedWidget *budgetLeftStack;
+    AnimatedStackedWidget *budgetRightStack;
 
-    int previousPageIndex = 0;
+    DonutChartWidget *homeDonut;
+    DonutChartWidget *budgetDonut;
+
+    QLineEdit *inputEditTotalBudget;
+    QLineEdit *inputNewCatName;
+    QLineEdit *inputNewCatAmount;
+    QComboBox *comboNewCatIcon;
+
+    int currentCategoryPage = 0;
 };
 
-#endif 
+#endif // MAINWINDOW_H

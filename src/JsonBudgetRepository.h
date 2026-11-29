@@ -25,7 +25,7 @@ private:
     static QJsonObject toJson(const Budget& b) {
         QJsonArray cats;
         for (const auto& c : b.categories)
-            cats.append(QJsonObject{{"id", c.id}, {"name", c.name}, {"limit", c.limit}});
+            cats.append(QJsonObject{{"id", c.id}, {"name", c.name}, {"limit", c.limit}, {"iconKey", c.iconKey}});
         return {{"total", b.total}, {"categories", cats}};
     }
 
@@ -36,7 +36,7 @@ private:
         for (const auto& v : o.value("categories").toArray()) {
             const auto c = v.toObject();
             b.categories.append({c.value("id").toString(), c.value("name").toString(),
-                                 c.value("limit").toInteger()});
+                                 c.value("limit").toInteger(), c.value("iconKey").toString("other")});
         }
         return b;
     }

@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>NewExpensesPage</class>
+ <widget class="QWidget" name="NewExpensesPage">
+  <layout class="QVBoxLayout" name="newExpWrapperLayout">
+   <property name="leftMargin">
+    <number>4</number>
+   </property>
+   <property name="topMargin">
+    <number>4</number>
+   </property>
+   <property name="rightMargin">
+    <number>4</number>
+   </property>
+   <property name="bottomMargin">
+    <number>4</number>
+   </property>
+   <item>
+    <widget class="QFrame" name="newExpenseCard">
+     <property name="class" stdset="0">
+      <string>surfaceCard</string>
+     </property>
+     <layout class="QVBoxLayout" name="newExpCardLayout" stretch="0,0,1,0">
+      <property name="spacing">
+       <number>20</number>
+      </property>
+      <property name="leftMargin">
+       <number>36</number>
+      </property>
+      <property name="topMargin">
+       <number>28</number>
+      </property>
+      <property name="rightMargin">
+       <number>36</number>
+      </property>
+      <property name="bottomMargin">
+       <number>28</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="lblNewExpensesTitle">
+        <property name="text">
+         <string>NEW EXPENSES</string>
+        </property>
+        <property name="class" stdset="0">
+         <string>cardHeader</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <layout class="QGridLayout" name="newExpTopGrid" columnstretch="0,0,1,0,0,0,1">
+        <property name="horizontalSpacing">
+         <number>12</number>
+        </property>
+        <property name="verticalSpacing">
+         <number>16</number>
+        </property>
+        <item row="0" column="0">
+         <widget class="QLabel" name="lblExpName">
+          <property name="text">
+           <string>Name</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>formLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QLabel" name="lblC1">
+          <property name="text">
+           <string>:</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>formLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="2">
+         <widget class="QLineEdit" name="inputExpName">
+          <property name="placeholderText">
+           <string>text/name/etc</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="3">
+         <spacer name="gridMidSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>24</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item row="0" column="4">
+         <widget class="QLabel" name="lblExpDates">
+          <property name="text">
+           <string>Dates</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>formLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="5">
+         <widget class="QLabel" name="lblC2">
+          <property name="text">
+           <string>:</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>formLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="6">
+         <widget class="QDateEdit" name="inputExpDate">
+          <property name="displayFormat">
+           <string>dd/MM/yy</string>
+          </property>
+          <property name="calendarPopup">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="lblExpAmount">
+          <property name="text">
+           <string>Amount</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>formLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <widget class="QLabel" name="lblC3">
+          <property name="text">
+           <string>:</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>formLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="2">
+         <widget class="QLineEdit" name="inputExpAmount">
+          <property name="placeholderText">
+           <string>Rp.25.000..........</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="4">
+         <widget class="QLabel" name="lblExpCat">
+          <property name="text">
+           <string>Category</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>formLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="5">
+         <widget class="QLabel" name="lblC4">
+          <property name="text">
+           <string>:</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>formLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="6">
+         <widget class="QComboBox" name="comboExpCategory"/>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="descRow" stretch="0,1">
+        <property name="spacing">
+         <number>12</number>
+        </property>
+        <item>
+         <widget class="QLabel" name="lblExpDesc">
+          <property name="alignment">
+           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignTop</set>
+          </property>
+          <property name="text">
+           <string>Description :</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>formLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QTextEdit" name="inputExpDesc">
+          <property name="placeholderText">
+           <string>description.....</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="newExpFooterRow">
+        <item>
+         <widget class="QPushButton" name="btnNewExpBack">
+          <property name="cursor">
+           <cursorShape>PointingHandCursor</cursorShape>
+          </property>
+          <property name="text">
+           <string>↩ BACK</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>backBtn</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="newExpFooterSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnNewExpSave">
+          <property name="minimumSize">
+           <size>
+            <width>140</width>
+            <height>44</height>
+           </size>
+          </property>
+          <property name="cursor">
+           <cursorShape>PointingHandCursor</cursorShape>
+          </property>
+          <property name="text">
+           <string>SAVE</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>primaryPillBtn</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

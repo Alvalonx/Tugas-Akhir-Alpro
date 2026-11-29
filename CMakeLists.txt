@@ -21,10 +21,12 @@ qt_standard_project_setup()
 set(SOURCES
     src/main.cpp
     src/mainWindow.cpp
+    src/customWidgets.cpp
 )
 
 set(HEADERS
     src/mainWindow.h
+    src/customWidgets.h
     src/BudgetService.h
     src/ExpenseRules.h
     src/ExpenseService.h
@@ -42,8 +44,8 @@ set(UI_FILES
     ui/mainWindow.ui
     ui/homePage.ui
     ui/budgetPage.ui
-    ui/transactionPage.ui
-    ui/addExpensePage.ui
+    ui/expensePage.ui
+    ui/newExpensePage.ui
 )
 
 set(RESOURCE_FILES
