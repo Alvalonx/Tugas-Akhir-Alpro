@@ -9,6 +9,7 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>
+#include <QScrollArea>
 #include <QLabel>
 #include <QPushButton>
 #include <QLocale>
@@ -34,6 +35,13 @@ MainWindow::MainWindow(BudgetService &budgets,
 {
     ui->setupUi(this);
 
+    QDate today = QDate::currentDate();
+    m_periodStart = today;
+    m_periodEnd = today;
+    m_tempRangeStart = today;
+    m_tempRangeEnd = today;
+    m_pendingExpenseDate = today;
+
     // Setup Page Containers
     auto *homeWidget = new QWidget(this);
     homeUi->setupUi(homeWidget);
@@ -51,35 +59,39 @@ MainWindow::MainWindow(BudgetService &budgets,
     mainStack->addWidget(homeWidget);        // 0: Homepage
     mainStack->addWidget(budgetWidget);      // 1: Budget
     mainStack->addWidget(expensesWidget);    // 2: Expenses
-    mainStack->addWidget(newExpensesWidget); // 3: New Expenses
+    mainStack->addWidget(newExpensesWidget); // 3: New Expense
     ui->mainStackLayout->addWidget(mainStack);
 
-    // Pasang Donut Chart Homepage
-    homeDonut = new DonutChartWidget(homeWidget);
-    homeUi->homeDonutLayout->addWidget(homeDonut);
+    // Custom Progress Bars
+    homeMonthlyBar = new HorizontalProgressBarWidget(homeUi->homeReportCard);
+    homeUi->homeMonthlyBarLayout->addWidget(homeMonthlyBar);
+
+    dailyExpenseBar = new HorizontalProgressBarWidget(expensesUi->dailyReportCard);
+    expensesUi->dailyExpenseBarLayout->addWidget(dailyExpenseBar);
 
     // Efek Soft Shadow
     applySoftShadow(ui->sidebarFrame, 24, 4);
     applySoftShadow(ui->lblPageBadge, 14, 2);
     applySoftShadow(ui->lblBottomQuote, 14, 2);
-    applySoftShadow(homeUi->homeLeftCard, 26, 6);
+    applySoftShadow(homeUi->homeReportCard, 26, 6);
+    applySoftShadow(homeUi->homeCategoryCard, 26, 6);
     applySoftShadow(homeUi->homeRightCard, 26, 6);
-    applySoftShadow(homeUi->btnViewExpenses, 16, 4);
     applySoftShadow(budgetUi->budgetLeftCard, 26, 6);
     applySoftShadow(budgetUi->budgetRightCard, 26, 6);
+    applySoftShadow(budgetUi->btnBudgetEdit, 16, 4);
     applySoftShadow(expensesUi->datesCard, 26, 6);
+    applySoftShadow(expensesUi->dailyReportCard, 26, 6);
     applySoftShadow(expensesUi->expensesListCard, 26, 6);
     applySoftShadow(expensesUi->btnNewExpense, 16, 4);
     applySoftShadow(newExpensesUi->newExpenseCard, 26, 6);
     applySoftShadow(newExpensesUi->btnNewExpSave, 16, 4);
 
     setupNavigation();
+    setupHomeSubPages();
     setupBudgetSubPages();
 
-    // Events Halaman Expenses & New Expenses
-    QDate today = QDate::currentDate();
+    // Events Halaman Expenses & New Expense
     expensesUi->calendarExpenses->setSelectedDate(today);
-    newExpensesUi->inputExpDate->setDate(today);
 
     connect(expensesUi->calendarExpenses, &QCalendarWidget::clicked, this, [this](const QDate &date) {
         updateCalendarHighlights();
@@ -94,15 +106,13 @@ MainWindow::MainWindow(BudgetService &budgets,
         updateCalendarHighlights();
     });
 
-    connect(newExpensesUi->inputExpDate, &QDateEdit::dateChanged, this, [this](const QDate &date) {
-        populateExpenseCategoriesForDate(date);
-    });
-
     connect(expensesUi->btnNewExpense, &QPushButton::clicked, this, [this]() {
-        QDate selectedDate = expensesUi->calendarExpenses->selectedDate();
-        newExpensesUi->inputExpDate->setDate(selectedDate);
-        populateExpenseCategoriesForDate(selectedDate);
-        ui->lblPageBadge->setText("NEW EXPENSES");
+        m_pendingExpenseDate = expensesUi->calendarExpenses->selectedDate();
+        if (!m_pendingExpenseDate.isValid()) {
+            m_pendingExpenseDate = QDate::currentDate();
+        }
+        populateExpenseCategoriesForDate(m_pendingExpenseDate);
+        ui->lblPageBadge->setText("NEW EXPENSE");
         mainStack->slideToIndex(3);
     });
 
@@ -115,10 +125,9 @@ MainWindow::MainWindow(BudgetService &budgets,
         QString name = newExpensesUi->inputExpName->text().trimmed();
         qint64 amt = parseAmount(newExpensesUi->inputExpAmount->text());
         QString categoryId = newExpensesUi->comboExpCategory->currentData().toString();
-        QDate dt = newExpensesUi->inputExpDate->date();
-        QString desc = newExpensesUi->inputExpDesc->toPlainText().trimmed();
+        QDate dt = m_pendingExpenseDate.isValid() ? m_pendingExpenseDate : QDate::currentDate();
 
-        auto result = m_expenses.addExpense(categoryId, name, amt, dt, desc);
+        auto result = m_expenses.addExpense(categoryId, name, amt, dt, QString());
         if (!result.ok()) {
             QMessageBox::warning(this, "Cannot Add Expense", result.error);
             return;
@@ -126,9 +135,7 @@ MainWindow::MainWindow(BudgetService &budgets,
 
         newExpensesUi->inputExpName->clear();
         newExpensesUi->inputExpAmount->clear();
-        newExpensesUi->inputExpDesc->clear();
 
-        // Fokus kalender ke tanggal transaksi yang baru ditambahkan
         expensesUi->calendarExpenses->setSelectedDate(dt);
         refreshAllUI(true);
 
@@ -155,7 +162,11 @@ void MainWindow::populateExpenseCategoriesForDate(const QDate &date)
     if (!budget) return;
 
     for (const auto &c : budget->categories) {
-        newExpensesUi->comboExpCategory->addItem(c.name, c.id);
+        newExpensesUi->comboExpCategory->addItem(
+            createVectorIcon(c.iconKey, QColor("#21334E"), 20),
+            c.name,
+            c.id
+        );
     }
 }
 
@@ -180,8 +191,9 @@ void MainWindow::setupNavigation()
         ui->lblPageBadge->setText("HOMEPAGE");
         ui->lblBottomQuote->setText("Manage your money !");
         ui->lblBottomStatus->setText("Hello User!");
+        homeRightStack->setCurrentIndex(0);
         mainStack->slideToIndex(0);
-        homeDonut->replayAnimation();
+        homeMonthlyBar->replayAnimation();
     });
 
     connect(ui->btnNavBudget, &QPushButton::clicked, this, [=]() {
@@ -191,7 +203,7 @@ void MainWindow::setupNavigation()
         ui->lblBottomStatus->setText("Am I Rich?");
         budgetLeftStack->setCurrentIndex(0);
         budgetRightStack->setCurrentIndex(0);
-        rebuildPaginationButtons();
+        budgetUi->btnBudgetEdit->setVisible(true);
         mainStack->slideToIndex(1);
         budgetDonut->replayAnimation();
     });
@@ -203,57 +215,211 @@ void MainWindow::setupNavigation()
         ui->lblBottomStatus->setText("A Big Spender");
         refreshExpensesList(expensesUi->calendarExpenses->selectedDate());
         mainStack->slideToIndex(2);
+        dailyExpenseBar->replayAnimation();
+    });
+}
+
+void MainWindow::setupHomeSubPages()
+{
+    homeRightStack = new AnimatedStackedWidget(homeUi->homeRightCard);
+    homeUi->homeRightCardLayout->addWidget(homeRightStack);
+
+    // === [0] Period Expense List ===
+    auto *pagePeriodList = new QWidget();
+    auto *periodListLayout = new QVBoxLayout(pagePeriodList);
+    periodListLayout->setContentsMargins(26, 22, 26, 22);
+    periodListLayout->setSpacing(16);
+
+    auto *headerRow = new QHBoxLayout();
+    headerRow->setSpacing(12);
+
+    auto *titleCol = new QVBoxLayout();
+    titleCol->setSpacing(2);
+
+    lblHomePeriodRange = new QLabel(pagePeriodList);
+    lblHomePeriodRange->setStyleSheet("font-family: 'Plus Jakarta Sans'; font-size: 12px; font-weight: 700; color: #21334E;");
+
+    lblHomePeriodTotal = new QLabel("Total Expenses : Rp.0,00", pagePeriodList);
+    lblHomePeriodTotal->setStyleSheet("font-family: 'Space Grotesk'; font-size: 17px; font-weight: 800; color: #21334E;");
+
+    titleCol->addWidget(lblHomePeriodRange);
+    titleCol->addWidget(lblHomePeriodTotal);
+
+    btnSelectPeriod = new QPushButton("SELECT PERIOD", pagePeriodList);
+    btnSelectPeriod->setIcon(createVectorIcon("calendar", Qt::white, 16));
+    btnSelectPeriod->setIconSize(QSize(16, 16));
+    btnSelectPeriod->setCursor(Qt::PointingHandCursor);
+    btnSelectPeriod->setProperty("class", "periodPillBtn");
+    applySoftShadow(btnSelectPeriod, 14, 3);
+
+    headerRow->addLayout(titleCol, 1);
+    headerRow->addWidget(btnSelectPeriod, 0, Qt::AlignVCenter);
+
+    auto *scrollArea = new QScrollArea(pagePeriodList);
+    scrollArea->setWidgetResizable(true);
+    scrollArea->setStyleSheet("QScrollArea, QWidget#homePeriodScrollContent { background: transparent; border: none; }");
+
+    auto *scrollContent = new QWidget(scrollArea);
+    scrollContent->setObjectName("homePeriodScrollContent");
+    homeExpensesItemsLayout = new QVBoxLayout(scrollContent);
+    homeExpensesItemsLayout->setContentsMargins(2, 2, 6, 4);
+    homeExpensesItemsLayout->setSpacing(12);
+    scrollArea->setWidget(scrollContent);
+
+    periodListLayout->addLayout(headerRow);
+    periodListLayout->addWidget(scrollArea, 1);
+
+    // === [1] Select Period Calendar ===
+    auto *pagePeriodCalendar = new QWidget();
+    auto *calPageLayout = new QVBoxLayout(pagePeriodCalendar);
+    calPageLayout->setContentsMargins(32, 24, 32, 24);
+    calPageLayout->setSpacing(18);
+
+    auto *lblSelectTitle = new QLabel("SELECT PERIOD", pagePeriodCalendar);
+    lblSelectTitle->setAlignment(Qt::AlignCenter);
+    lblSelectTitle->setProperty("class", "cardHeader");
+
+    homePeriodCalendar = new QCalendarWidget(pagePeriodCalendar);
+    homePeriodCalendar->setGridVisible(false);
+    homePeriodCalendar->setVerticalHeaderFormat(QCalendarWidget::NoVerticalHeader);
+    homePeriodCalendar->setStyleSheet(
+        "QCalendarWidget {"
+        "  background-color: #F1F3F6;"
+        "  border: 1.5px solid #21334E;"
+        "  border-radius: 18px;"
+        "}"
+        "QCalendarWidget QWidget#qt_calendar_navigationbar {"
+        "  background-color: #F1F3F6;"
+        "  border-top-left-radius: 18px;"
+        "  border-top-right-radius: 18px;"
+        "  padding: 4px;"
+        "}"
+        "QCalendarWidget QToolButton {"
+        "  color: #21334E;"
+        "  font-weight: bold;"
+        "  font-size: 13px;"
+        "  background: transparent;"
+        "  border: none;"
+        "}"
+        "QCalendarWidget QAbstractItemView:enabled {"
+        "  background-color: #F1F3F6;"
+        "  color: #21334E;"
+        "  selection-background-color: #50729D;"
+        "  selection-color: #FFFFFF;"
+        "  outline: none;"
+        "  font-size: 12px;"
+        "}"
+        "QCalendarWidget QAbstractItemView:disabled {"
+        "  color: #A5B8D4;"
+        "}"
+    );
+
+    auto *btnConfirmPeriod = new QPushButton("CONFIRM", pagePeriodCalendar);
+    btnConfirmPeriod->setMinimumSize(180, 44);
+    btnConfirmPeriod->setCursor(Qt::PointingHandCursor);
+    btnConfirmPeriod->setProperty("class", "primaryPillBtn");
+    applySoftShadow(btnConfirmPeriod, 16, 4);
+
+    calPageLayout->addWidget(lblSelectTitle);
+    calPageLayout->addWidget(homePeriodCalendar, 1);
+    calPageLayout->addWidget(btnConfirmPeriod, 0, Qt::AlignHCenter);
+
+    homeRightStack->addWidget(pagePeriodList);     // 0
+    homeRightStack->addWidget(pagePeriodCalendar); // 1
+
+    connect(btnSelectPeriod, &QPushButton::clicked, this, [this]() {
+        m_tempRangeStart = m_periodStart;
+        m_tempRangeEnd = m_periodEnd;
+        m_rangeClickStep = 0;
+        homePeriodCalendar->setSelectedDate(m_periodStart);
+        updateHomePeriodCalendarHighlights();
+        homeRightStack->slideToIndex(1);
     });
 
-    connect(homeUi->btnViewExpenses, &QPushButton::clicked, this, [=]() {
-        ui->btnNavExpenses->setChecked(true);
-        emit ui->btnNavExpenses->clicked();
+    connect(homePeriodCalendar, &QCalendarWidget::clicked, this, [this](const QDate &date) {
+        if (m_rangeClickStep == 0) {
+            m_tempRangeStart = date;
+            m_tempRangeEnd = date;
+            m_rangeClickStep = 1;
+        } else {
+            if (date < m_tempRangeStart) {
+                m_tempRangeEnd = m_tempRangeStart;
+                m_tempRangeStart = date;
+            } else {
+                m_tempRangeEnd = date;
+            }
+            m_rangeClickStep = 0;
+        }
+        updateHomePeriodCalendarHighlights();
+    });
+
+    connect(homePeriodCalendar, &QCalendarWidget::currentPageChanged, this, [this](int, int) {
+        updateHomePeriodCalendarHighlights();
+    });
+
+    connect(btnConfirmPeriod, &QPushButton::clicked, this, [this]() {
+        m_periodStart = m_tempRangeStart;
+        m_periodEnd = m_tempRangeEnd;
+        refreshHomePeriodList();
+        homeRightStack->slideToIndex(0);
     });
 }
 
 void MainWindow::setupBudgetSubPages()
 {
-    // === LEFT CARD STACK: [0] Total Budget Donut <-> [1] Edit Total Budget ===
+    // === LEFT CARD STACK: [0] Total Budget Donut + Exact Values <-> [1] Edit Total Monthly Budget ===
     budgetLeftStack = new AnimatedStackedWidget(budgetUi->budgetLeftCard);
     budgetUi->budgetLeftCardLayout->addWidget(budgetLeftStack);
 
     auto *pageTotalView = new QWidget();
     auto *totalViewLayout = new QVBoxLayout(pageTotalView);
-    totalViewLayout->setContentsMargins(24, 22, 24, 24);
-    totalViewLayout->setSpacing(12);
+    totalViewLayout->setContentsMargins(24, 20, 24, 20);
+    totalViewLayout->setSpacing(10);
 
     auto *lblTotalHdr = new QLabel("TOTAL BUDGET", pageTotalView);
     lblTotalHdr->setAlignment(Qt::AlignCenter);
-    lblTotalHdr->setProperty("class", "subCardHeader");
+    lblTotalHdr->setProperty("class", "cardHeader");
 
     budgetDonut = new DonutChartWidget(pageTotalView);
 
-    auto *lblBudgetAmt = new QLabel("Rp.0,00", pageTotalView);
-    lblBudgetAmt->setObjectName("lblBudgetTotalAmt");
-    lblBudgetAmt->setAlignment(Qt::AlignCenter);
-    lblBudgetAmt->setProperty("class", "currencyLabel");
+    auto *metricsGrid = new QGridLayout();
+    metricsGrid->setHorizontalSpacing(8);
+    metricsGrid->setVerticalSpacing(6);
 
-    auto *btnEdit = new QPushButton("EDIT", pageTotalView);
-    btnEdit->setCursor(Qt::PointingHandCursor);
-    btnEdit->setProperty("class", "primaryPillBtn");
-    applySoftShadow(btnEdit, 16, 4);
+    auto *lblM1 = new QLabel("Total Budget", pageTotalView);     lblM1->setProperty("class", "metricRowLabel");
+    auto *col1  = new QLabel(":", pageTotalView);                col1->setProperty("class", "metricRowLabel");
+    lblBudgetTotalExact = new QLabel("Rp.0,00", pageTotalView);  lblBudgetTotalExact->setProperty("class", "metricRowValue");
+
+    auto *lblM2 = new QLabel("Total Expenses", pageTotalView);   lblM2->setProperty("class", "metricRowLabel");
+    auto *col2  = new QLabel(":", pageTotalView);                col2->setProperty("class", "metricRowLabel");
+    lblBudgetSpentExact = new QLabel("Rp.0,00", pageTotalView);  lblBudgetSpentExact->setProperty("class", "metricRowValue");
+
+    auto *lblM3 = new QLabel("Remaining Budget", pageTotalView); lblM3->setProperty("class", "metricRowLabel");
+    auto *col3  = new QLabel(":", pageTotalView);                col3->setProperty("class", "metricRowLabel");
+    lblBudgetRemainingExact = new QLabel("Rp.0,00", pageTotalView); lblBudgetRemainingExact->setProperty("class", "metricRowValue");
+
+    metricsGrid->addWidget(lblM1, 0, 0); metricsGrid->addWidget(col1, 0, 1); metricsGrid->addWidget(lblBudgetTotalExact, 0, 2);
+    metricsGrid->addWidget(lblM2, 1, 0); metricsGrid->addWidget(col2, 1, 1); metricsGrid->addWidget(lblBudgetSpentExact, 1, 2);
+    metricsGrid->addWidget(lblM3, 2, 0); metricsGrid->addWidget(col3, 2, 1); metricsGrid->addWidget(lblBudgetRemainingExact, 2, 2);
+    metricsGrid->setColumnStretch(2, 1);
 
     totalViewLayout->addWidget(lblTotalHdr);
     totalViewLayout->addWidget(budgetDonut, 1);
-    totalViewLayout->addWidget(lblBudgetAmt);
-    totalViewLayout->addWidget(btnEdit);
+    totalViewLayout->addLayout(metricsGrid);
 
     auto *pageEditTotal = new QWidget();
     auto *editTotalLayout = new QVBoxLayout(pageEditTotal);
-    editTotalLayout->setContentsMargins(24, 26, 24, 24);
-    editTotalLayout->setSpacing(20);
+    editTotalLayout->setContentsMargins(24, 24, 24, 24);
+    editTotalLayout->setSpacing(18);
 
-    auto *lblEditTitle = new QLabel("TOTAL BUDGET", pageEditTotal);
+    auto *lblEditTitle = new QLabel("TOTAL MONTHLY BUDGET", pageEditTotal);
     lblEditTitle->setAlignment(Qt::AlignCenter);
-    lblEditTitle->setProperty("class", "cardHeader");
+    lblEditTitle->setWordWrap(true);
+    lblEditTitle->setProperty("class", "subCardHeader");
 
     auto *editFormRow = new QHBoxLayout();
-    auto *lblAmt = new QLabel("Amount :", pageEditTotal);
+    editFormRow->setSpacing(10);
+    auto *lblAmt = new QLabel("Total Budget :", pageEditTotal);
     lblAmt->setProperty("class", "formLabel");
     inputEditTotalBudget = new QLineEdit(pageEditTotal);
     inputEditTotalBudget->setPlaceholderText("Rp.....");
@@ -282,12 +448,14 @@ void MainWindow::setupBudgetSubPages()
     budgetLeftStack->addWidget(pageTotalView); // 0
     budgetLeftStack->addWidget(pageEditTotal); // 1
 
-    connect(btnEdit, &QPushButton::clicked, this, [this]() {
+    connect(budgetUi->btnBudgetEdit, &QPushButton::clicked, this, [this]() {
         auto budget = m_budgets.budgetFor(currentMonthKey());
         inputEditTotalBudget->setText(QString::number(budget ? budget->total : 0));
+        budgetUi->btnBudgetEdit->setVisible(false);
         budgetLeftStack->slideToIndex(1);
     });
     connect(btnEditBack, &QPushButton::clicked, this, [this]() {
+        budgetUi->btnBudgetEdit->setVisible(true);
         budgetLeftStack->slideToIndex(0);
     });
     connect(btnEditSave, &QPushButton::clicked, this, [this]() {
@@ -298,10 +466,11 @@ void MainWindow::setupBudgetSubPages()
             return;
         }
         refreshAllUI(true);
+        budgetUi->btnBudgetEdit->setVisible(true);
         budgetLeftStack->slideToIndex(0);
     });
 
-    // === RIGHT CARD STACK: [0] Category List <-> [1] New Category ===
+    // === RIGHT CARD STACK: [0] Scrollable Category List <-> [1] Add Category ===
     budgetRightStack = new AnimatedStackedWidget(budgetUi->budgetRightCard);
     budgetUi->budgetRightCardLayout->addWidget(budgetRightStack);
 
@@ -314,51 +483,67 @@ void MainWindow::setupBudgetSubPages()
     lblCatHdr->setAlignment(Qt::AlignCenter);
     lblCatHdr->setProperty("class", "cardHeader");
 
-    auto *catItemsContainer = new QWidget(pageCatList);
-    catItemsContainer->setObjectName("budgetCatItemsContainer");
-    auto *catItemsLayout = new QVBoxLayout(catItemsContainer);
-    catItemsLayout->setContentsMargins(0, 0, 0, 0);
-    catItemsLayout->setSpacing(12);
+    auto *catScrollArea = new QScrollArea(pageCatList);
+    catScrollArea->setWidgetResizable(true);
+    catScrollArea->setStyleSheet("QScrollArea, QWidget#budgetCatScrollContent { background: transparent; border: none; }");
+
+    auto *catScrollContent = new QWidget(catScrollArea);
+    catScrollContent->setObjectName("budgetCatScrollContent");
+    budgetCatItemsLayout = new QVBoxLayout(catScrollContent);
+    budgetCatItemsLayout->setContentsMargins(2, 2, 6, 4);
+    budgetCatItemsLayout->setSpacing(12);
+    catScrollArea->setWidget(catScrollContent);
+
+    auto *btnAddCategory = new QPushButton("ADD CATEGORY  +", pageCatList);
+    btnAddCategory->setMinimumSize(210, 42);
+    btnAddCategory->setCursor(Qt::PointingHandCursor);
+    btnAddCategory->setProperty("class", "primaryPillBtn");
+    applySoftShadow(btnAddCategory, 16, 4);
 
     catPageLayout->addWidget(lblCatHdr);
-    catPageLayout->addWidget(catItemsContainer, 1);
+    catPageLayout->addWidget(catScrollArea, 1);
+    catPageLayout->addWidget(btnAddCategory, 0, Qt::AlignHCenter);
 
     auto *pageNewCat = new QWidget();
     auto *newCatLayout = new QVBoxLayout(pageNewCat);
-    newCatLayout->setContentsMargins(28, 22, 28, 22);
-    newCatLayout->setSpacing(16);
+    newCatLayout->setContentsMargins(32, 24, 32, 24);
+    newCatLayout->setSpacing(18);
 
-    auto *lblNewCatHdr = new QLabel("NEW CATEGORY", pageNewCat);
+    auto *lblNewCatHdr = new QLabel("ADD CATEGORY", pageNewCat);
     lblNewCatHdr->setAlignment(Qt::AlignCenter);
     lblNewCatHdr->setProperty("class", "cardHeader");
 
     auto *catGrid = new QGridLayout();
     catGrid->setHorizontalSpacing(12);
-    catGrid->setVerticalSpacing(14);
+    catGrid->setVerticalSpacing(16);
 
-    auto *l1 = new QLabel("Name", pageNewCat);   l1->setProperty("class", "formLabel");
-    auto *c1 = new QLabel(":", pageNewCat);      c1->setProperty("class", "formLabel");
+    auto *l1 = new QLabel("Category Name", pageNewCat); l1->setProperty("class", "formLabel");
+    auto *c1 = new QLabel(":", pageNewCat);             c1->setProperty("class", "formLabel");
     inputNewCatName = new QLineEdit(pageNewCat);
     inputNewCatName->setPlaceholderText("text/name/etc");
 
-    auto *l2 = new QLabel("Amount", pageNewCat); l2->setProperty("class", "formLabel");
-    auto *c2 = new QLabel(":", pageNewCat);      c2->setProperty("class", "formLabel");
+    auto *l2 = new QLabel("Budget Amount", pageNewCat); l2->setProperty("class", "formLabel");
+    auto *c2 = new QLabel(":", pageNewCat);             c2->setProperty("class", "formLabel");
     inputNewCatAmount = new QLineEdit(pageNewCat);
     inputNewCatAmount->setPlaceholderText("Rp.25.000..........");
 
-    auto *l3 = new QLabel("Icon", pageNewCat);   l3->setProperty("class", "formLabel");
-    auto *c3 = new QLabel(":", pageNewCat);      c3->setProperty("class", "formLabel");
+    auto *l3 = new QLabel("Icon", pageNewCat);          l3->setProperty("class", "formLabel");
+    auto *c3 = new QLabel(":", pageNewCat);             c3->setProperty("class", "formLabel");
     comboNewCatIcon = new QComboBox(pageNewCat);
-    comboNewCatIcon->setMaximumWidth(140);
-    comboNewCatIcon->addItem(createVectorIcon("shopping", QColor("#21334E"), 20), "Shopping", "shopping");
-    comboNewCatIcon->addItem(createVectorIcon("food", QColor("#21334E"), 20), "Food", "food");
-    comboNewCatIcon->addItem(createVectorIcon("vehicle", QColor("#21334E"), 20), "Vehicle", "vehicle");
-    comboNewCatIcon->addItem(createVectorIcon("study", QColor("#21334E"), 20), "Study", "study");
-    comboNewCatIcon->addItem(createVectorIcon("other", QColor("#21334E"), 20), "Other", "other");
+    comboNewCatIcon->setIconSize(QSize(20, 20));
+    comboNewCatIcon->setMaximumWidth(175);
+    // 7 placeholder icon items (easy to swap with custom asset files later)
+    comboNewCatIcon->addItem(createVectorIcon("shopping", QColor("#21334E"), 20), "Icon 1", "shopping");
+    comboNewCatIcon->addItem(createVectorIcon("food", QColor("#21334E"), 20), "Icon 2", "food");
+    comboNewCatIcon->addItem(createVectorIcon("vehicle", QColor("#21334E"), 20), "Icon 3", "vehicle");
+    comboNewCatIcon->addItem(createVectorIcon("study", QColor("#21334E"), 20), "Icon 4", "study");
+    comboNewCatIcon->addItem(createVectorIcon("other", QColor("#21334E"), 20), "Icon 5", "other");
+    comboNewCatIcon->addItem(createVectorIcon("placeholder_6", QColor("#21334E"), 20), "Icon 6", "placeholder_6");
+    comboNewCatIcon->addItem(createVectorIcon("placeholder_7", QColor("#21334E"), 20), "Icon 7", "placeholder_7");
 
     catGrid->addWidget(l1, 0, 0); catGrid->addWidget(c1, 0, 1); catGrid->addWidget(inputNewCatName, 0, 2);
     catGrid->addWidget(l2, 1, 0); catGrid->addWidget(c2, 1, 1); catGrid->addWidget(inputNewCatAmount, 1, 2);
-    catGrid->addWidget(l3, 2, 0); catGrid->addWidget(c3, 2, 1); catGrid->addWidget(comboNewCatIcon, 2, 2);
+    catGrid->addWidget(l3, 2, 0); catGrid->addWidget(c3, 2, 1); catGrid->addWidget(comboNewCatIcon, 2, 2, Qt::AlignLeft);
 
     auto *newCatFooter = new QHBoxLayout();
     auto *btnCatBack = new QPushButton("↩ BACK", pageNewCat);
@@ -382,9 +567,12 @@ void MainWindow::setupBudgetSubPages()
     budgetRightStack->addWidget(pageCatList); // 0
     budgetRightStack->addWidget(pageNewCat);  // 1
 
+    connect(btnAddCategory, &QPushButton::clicked, this, [this]() {
+        budgetRightStack->slideToIndex(1);
+    });
+
     connect(btnCatBack, &QPushButton::clicked, this, [this]() {
         budgetRightStack->slideToIndex(0);
-        rebuildPaginationButtons();
     });
 
     connect(btnCatSave, &QPushButton::clicked, this, [this]() {
@@ -401,9 +589,6 @@ void MainWindow::setupBudgetSubPages()
         inputNewCatName->clear();
         inputNewCatAmount->clear();
 
-        auto summary = m_reports.summary(currentMonthKey());
-        int catCount = summary ? summary->categories.size() : 0;
-        currentCategoryPage = qMax(0, (catCount - 1) / 4);
         refreshAllUI(true);
         budgetRightStack->slideToIndex(0);
     });
@@ -412,93 +597,117 @@ void MainWindow::setupBudgetSubPages()
 // ============================================================================
 // Refresh & Render UI
 // ============================================================================
-void MainWindow::rebuildPaginationButtons()
+void MainWindow::updateHomePeriodCalendarHighlights()
 {
+    homePeriodCalendar->setDateTextFormat(QDate(), QTextCharFormat());
+
+    QDate start = qMin(m_tempRangeStart, m_tempRangeEnd);
+    QDate end = qMax(m_tempRangeStart, m_tempRangeEnd);
+    if (!start.isValid() || !end.isValid()) return;
+
+    QTextCharFormat inRangeFormat;
+    inRangeFormat.setFontWeight(QFont::Bold);
+    inRangeFormat.setForeground(QColor("#21334E"));
+    inRangeFormat.setBackground(QColor("#DFE4EC"));
+
+    QTextCharFormat endpointFormat;
+    endpointFormat.setFontWeight(QFont::Bold);
+    endpointFormat.setForeground(QColor("#FFFFFF"));
+    endpointFormat.setBackground(QColor("#50729D"));
+
+    for (QDate d = start; d <= end; d = d.addDays(1)) {
+        if (d == start || d == end) {
+            homePeriodCalendar->setDateTextFormat(d, endpointFormat);
+        } else {
+            homePeriodCalendar->setDateTextFormat(d, inRangeFormat);
+        }
+    }
+}
+
+void MainWindow::refreshHomePeriodList()
+{
+    QLocale enLocale(QLocale::English, QLocale::UnitedStates);
+    lblHomePeriodRange->setText(QString("%1 - %2").arg(
+        enLocale.toString(m_periodStart, "dd MMMM yyyy"),
+        enLocale.toString(m_periodEnd, "dd MMMM yyyy")
+    ));
+
     QLayoutItem *child;
-    while ((child = budgetUi->paginationLayout->takeAt(0)) != nullptr) {
+    while ((child = homeExpensesItemsLayout->takeAt(0)) != nullptr) {
         if (child->widget()) child->widget()->deleteLater();
         delete child;
     }
 
-    auto summary = m_reports.summary(currentMonthKey());
-    int catCount = summary ? summary->categories.size() : 0;
-    int totalPages = qMax(1, qCeil(catCount / 4.0));
-    bool isNewCatOpen = (budgetRightStack->currentIndex() == 1);
+    QList<Expense> periodExpenses;
+    QDate cursor(m_periodStart.year(), m_periodStart.month(), 1);
+    QDate endMonth(m_periodEnd.year(), m_periodEnd.month(), 1);
 
-    for (int i = 0; i < totalPages; ++i) {
-        auto *btn = new QPushButton(QString::number(i + 1), budgetUi->paginationWidget);
-        btn->setCursor(Qt::PointingHandCursor);
-        btn->setCheckable(true);
-        btn->setChecked(!isNewCatOpen && (i == currentCategoryPage));
-        btn->setProperty("class", "pageCircleBtn");
-        applySoftShadow(btn, 12, 3);
-
-        connect(btn, &QPushButton::clicked, this, [this, i]() {
-            currentCategoryPage = i;
-            refreshCategoryPage(i);
-            if (budgetRightStack->currentIndex() != 0) {
-                budgetRightStack->slideToIndex(0);
+    while (cursor <= endMonth) {
+        const auto monthItems = m_expenses.historyByMonth(monthKey(cursor));
+        for (const auto &e : monthItems) {
+            if (e.date >= m_periodStart && e.date <= m_periodEnd) {
+                periodExpenses.append(e);
             }
-            rebuildPaginationButtons();
-        });
-        budgetUi->paginationLayout->addWidget(btn);
+        }
+        cursor = cursor.addMonths(1);
     }
 
-    auto *btnPlus = new QPushButton("+", budgetUi->paginationWidget);
-    btnPlus->setCursor(Qt::PointingHandCursor);
-    btnPlus->setCheckable(true);
-    btnPlus->setChecked(isNewCatOpen);
-    btnPlus->setProperty("class", "pageCircleBtn");
-    applySoftShadow(btnPlus, 12, 3);
+    Money totalPeriodSpent = 0;
+    for (const auto &e : periodExpenses) {
+        totalPeriodSpent += e.amount;
+        const auto budget = m_budgets.budgetFor(monthKey(e.date));
+        const Category *cat = budget ? budget->findCategory(e.categoryId) : nullptr;
+        QString catName = cat ? cat->name : QString("Other");
+        QString iconKey = cat ? cat->iconKey : QString("other");
+        QString itemName = e.name.isEmpty() ? e.note : e.name;
 
-    connect(btnPlus, &QPushButton::clicked, this, [this]() {
-        budgetRightStack->slideToIndex(1);
-        rebuildPaginationButtons();
-    });
+        homeExpensesItemsLayout->addWidget(
+            new ExpenseItemWidget(catName, itemName, formatRupiah(e.amount), iconKey, e.note)
+        );
+    }
 
-    budgetUi->paginationLayout->addWidget(btnPlus);
-    budgetUi->paginationLayout->addStretch();
+    lblHomePeriodTotal->setText(QString("Total Expenses : %1").arg(formatRupiah(totalPeriodSpent)));
+
+    if (periodExpenses.isEmpty()) {
+        auto *emptyLbl = new QLabel("No expenses recorded in this period.", homeUi->homeRightCard);
+        emptyLbl->setAlignment(Qt::AlignCenter);
+        emptyLbl->setStyleSheet("color: #A5B8D4; font-size: 14px; font-weight: 700; padding: 40px 0;");
+        homeExpensesItemsLayout->addWidget(emptyLbl);
+    }
+
+    homeExpensesItemsLayout->addStretch();
 }
 
-void MainWindow::refreshCategoryPage(int pageIndex)
+void MainWindow::refreshBudgetCategoriesList()
 {
-    auto *container = budgetUi->budgetRightCard->findChild<QWidget *>("budgetCatItemsContainer");
-    if (!container) return;
-
-    auto *layout = qobject_cast<QVBoxLayout *>(container->layout());
     QLayoutItem *child;
-    while ((child = layout->takeAt(0)) != nullptr) {
+    while ((child = budgetCatItemsLayout->takeAt(0)) != nullptr) {
         if (child->widget()) child->widget()->deleteLater();
         delete child;
     }
 
     auto summary = m_reports.summary(currentMonthKey());
     if (!summary || summary->categories.isEmpty()) {
-        auto *emptyLbl = new QLabel("No categories yet. Click '+' to add one.", container);
+        auto *emptyLbl = new QLabel("No categories yet. Click 'ADD CATEGORY +' below.", budgetUi->budgetRightCard);
         emptyLbl->setAlignment(Qt::AlignCenter);
         emptyLbl->setStyleSheet("color: #A5B8D4; font-size: 13px; font-weight: 700; padding: 30px 0;");
-        layout->addWidget(emptyLbl);
-        layout->addStretch();
+        budgetCatItemsLayout->addWidget(emptyLbl);
+        budgetCatItemsLayout->addStretch();
         return;
     }
 
-    int start = pageIndex * 4;
-    int end = qMin(start + 4, summary->categories.size());
-    for (int i = start; i < end; ++i) {
-        const auto &cs = summary->categories[i];
+    for (const auto &cs : summary->categories) {
         qint64 remaining = qMax<qint64>(0, cs.remaining());
         int pct = (cs.category.limit > 0) ? qRound((remaining * 100.0) / cs.category.limit) : 0;
-        auto *pill = new CategoryPillWidget(
-            cs.category.name, formatRupiah(remaining), pct, cs.category.iconKey, container
+        budgetCatItemsLayout->addWidget(
+            new CategoryPillWidget(cs.category.name, formatRupiah(remaining), pct, cs.category.iconKey)
         );
-        layout->addWidget(pill);
     }
-    layout->addStretch();
+    budgetCatItemsLayout->addStretch();
 }
 
 void MainWindow::updateCalendarHighlights()
 {
-    // Reset format tanggal sebelumnya
     expensesUi->calendarExpenses->setDateTextFormat(QDate(), QTextCharFormat());
 
     QTextCharFormat hasExpFormat;
@@ -518,7 +727,6 @@ void MainWindow::updateCalendarHighlights()
         }
     }
 
-    // Highlight tanggal yang sedang dipilih agar selalu terlihat jelas
     QDate selectedDate = expensesUi->calendarExpenses->selectedDate();
     if (selectedDate.isValid()) {
         QTextCharFormat selectedFormat;
@@ -543,7 +751,9 @@ void MainWindow::refreshExpensesList(const QDate &filterDate)
     const auto dayExpenses = m_expenses.historyByDate(activeDate);
     const auto budget = m_budgets.budgetFor(monthKey(activeDate));
 
+    Money dailySpent = 0;
     for (const auto &e : dayExpenses) {
+        dailySpent += e.amount;
         const Category *cat = budget ? budget->findCategory(e.categoryId) : nullptr;
         QString catName = cat ? cat->name : QString("Other");
         QString iconKey = cat ? cat->iconKey : QString("other");
@@ -554,6 +764,15 @@ void MainWindow::refreshExpensesList(const QDate &filterDate)
         );
         expensesUi->expensesItemsLayout->addWidget(item);
     }
+
+    // Update Daily Report Card
+    Money monthTotal = budget ? budget->total : 0;
+    int dailySpentPct = (monthTotal > 0)
+        ? qBound(0, qRound((dailySpent * 100.0) / monthTotal), 100)
+        : (dailySpent > 0 ? 100 : 0);
+
+    dailyExpenseBar->setPercent(dailySpentPct, true);
+    expensesUi->lblDailyExpenseAmount->setText(formatRupiah(dailySpent));
 
     if (dayExpenses.isEmpty()) {
         auto *emptyLbl = new QLabel("No expenses recorded on this date.", expensesUi->expensesScrollContent);
@@ -569,38 +788,53 @@ void MainWindow::refreshAllUI(bool animateCharts)
 {
     auto summary = m_reports.summary(currentMonthKey());
     Money totalBudget = summary ? summary->budget.total : 0;
+    Money totalSpent = summary ? summary->totalSpent : 0;
     Money remaining = summary ? qMax<Money>(0, summary->remaining()) : 0;
-    int pct = (totalBudget > 0) ? qRound((remaining * 100.0) / totalBudget) : 0;
 
-    homeUi->lblHomeBudgetAmount->setText(formatRupiah(remaining));
-    homeDonut->setPercent(pct, animateCharts);
+    int remainingPct = (totalBudget > 0) ? qBound(0, qRound((remaining * 100.0) / totalBudget), 100) : 0;
+    int spentPct = (totalBudget > 0)
+        ? qBound(0, qRound((totalSpent * 100.0) / totalBudget), 100)
+        : (totalSpent > 0 ? 100 : 0);
 
-    if (auto *lblBudgetAmt = budgetUi->budgetLeftCard->findChild<QLabel *>("lblBudgetTotalAmt")) {
-        lblBudgetAmt->setText(formatRupiah(remaining));
-    }
-    budgetDonut->setPercent(pct, animateCharts);
+    // 1. Homepage Left Top (Monthly Report)
+    homeMonthlyBar->setPercent(spentPct, animateCharts);
+    homeUi->lblHomeMonthlySpent->setText(formatRupiah(totalSpent));
 
-    // Refresh 4 kategori pertama di Homepage
+    // 2. Homepage Left Bottom (Scrollable Expenses by Category)
     QLayoutItem *child;
     while ((child = homeUi->homeCategoryListLayout->takeAt(0)) != nullptr) {
         if (child->widget()) child->widget()->deleteLater();
         delete child;
     }
 
-    if (summary) {
-        for (int i = 0; i < qMin(4, summary->categories.size()); ++i) {
-            const auto &cs = summary->categories[i];
-            qint64 rem = qMax<qint64>(0, cs.remaining());
-            int cPct = (cs.category.limit > 0) ? qRound((rem * 100.0) / cs.category.limit) : 0;
+    if (summary && !summary->categories.isEmpty()) {
+        for (const auto &cs : summary->categories) {
+            int cSpentPct = (cs.category.limit > 0)
+                ? qBound(0, qRound((cs.spent * 100.0) / cs.category.limit), 100)
+                : 0;
             homeUi->homeCategoryListLayout->addWidget(
-                new CategoryPillWidget(cs.category.name, formatRupiah(rem), cPct, cs.category.iconKey)
+                new CategoryPillWidget(cs.category.name, formatRupiah(cs.spent), cSpentPct, cs.category.iconKey)
             );
         }
+    } else {
+        auto *emptyCatLbl = new QLabel("No categories for this month yet.", homeUi->homeCategoryScrollContent);
+        emptyCatLbl->setAlignment(Qt::AlignCenter);
+        emptyCatLbl->setStyleSheet("color: #A5B8D4; font-size: 12px; font-weight: 700; padding: 24px 0;");
+        homeUi->homeCategoryListLayout->addWidget(emptyCatLbl);
     }
     homeUi->homeCategoryListLayout->addStretch();
 
-    refreshCategoryPage(currentCategoryPage);
-    rebuildPaginationButtons();
+    // 3. Homepage Right Card (Period Expenses)
+    refreshHomePeriodList();
+
+    // 4. Budget Page (Donut + Exact Values + Scrollable Categories)
+    budgetDonut->setPercent(remainingPct, animateCharts);
+    lblBudgetTotalExact->setText(formatRupiah(totalBudget));
+    lblBudgetSpentExact->setText(formatRupiah(totalSpent));
+    lblBudgetRemainingExact->setText(formatRupiah(remaining));
+    refreshBudgetCategoriesList();
+
+    // 5. Expenses Page (Calendar + Daily Report + Scrollable List)
     updateCalendarHighlights();
     refreshExpensesList(expensesUi->calendarExpenses->selectedDate());
 }
@@ -621,7 +855,6 @@ QString MainWindow::formatRupiah(qint64 value) const
 
 qint64 MainWindow::parseAmount(const QString &raw) const
 {
-    // Abaikan bagian desimal setelah koma (misal ",00"), lalu ambil angkanya saja
     QString cleaned = raw.section(',', 0, 0);
     cleaned.remove(QRegularExpression("[^0-9]"));
     return cleaned.toLongLong();

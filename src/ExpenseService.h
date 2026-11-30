@@ -43,6 +43,24 @@ public:
     QList<Expense> historyByDate(const QDate& date) const { return m_expenses.findByDate(date); }
     QList<Expense> historyByMonth(const QString& month) const { return m_expenses.findByMonth(month); }
 
+    QList<Expense> historyByDateRange(const QDate& start, const QDate& end) const {
+        QList<Expense> out;
+        if (!start.isValid() || !end.isValid() || start > end) return out;
+
+        QDate cursor(start.year(), start.month(), 1);
+        const QDate lastMonth(end.year(), end.month(), 1);
+        while (cursor <= lastMonth) {
+            const auto monthly = m_expenses.findByMonth(monthKey(cursor));
+            for (const auto& e : monthly) {
+                if (e.date >= start && e.date <= end) {
+                    out.append(e);
+                }
+            }
+            cursor = cursor.addMonths(1);
+        }
+        return out;
+    }
+
 private:
     IBudgetRepository& m_budgets;
     IExpenseRepository& m_expenses;

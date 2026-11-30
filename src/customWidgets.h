@@ -35,8 +35,8 @@ public:
     double animatedPercent() const { return m_animatedPercent; }
     void setAnimatedPercent(double value);
 
-    QSize sizeHint() const override { return QSize(220, 220); }
-    QSize minimumSizeHint() const override { return QSize(140, 140); }
+    QSize sizeHint() const override { return QSize(210, 210); }
+    QSize minimumSizeHint() const override { return QSize(130, 130); }
 
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -44,6 +44,31 @@ protected:
 private:
     double m_animatedPercent = 0.0;
     int m_targetPercent = 0;
+    QPropertyAnimation *m_anim = nullptr;
+};
+
+class HorizontalProgressBarWidget : public QWidget
+{
+    Q_OBJECT
+    Q_PROPERTY(double animatedRatio READ animatedRatio WRITE setAnimatedRatio)
+
+public:
+    explicit HorizontalProgressBarWidget(QWidget *parent = nullptr);
+    void setPercent(int spentPercent, bool animate = true);
+    void replayAnimation();
+
+    double animatedRatio() const { return m_animatedRatio; }
+    void setAnimatedRatio(double ratio);
+
+    QSize sizeHint() const override { return QSize(280, 38); }
+    QSize minimumSizeHint() const override { return QSize(180, 34); }
+
+protected:
+    void paintEvent(QPaintEvent *event) override;
+
+private:
+    int m_targetPercent = 0;
+    double m_animatedRatio = 0.0;
     QPropertyAnimation *m_anim = nullptr;
 };
 
@@ -63,8 +88,8 @@ public:
     void setAnimatedRatio(double ratio);
     void animateIn();
 
-    QSize sizeHint() const override { return QSize(360, 62); }
-    QSize minimumSizeHint() const override { return QSize(240, 54); }
+    QSize sizeHint() const override { return QSize(340, 56); }
+    QSize minimumSizeHint() const override { return QSize(220, 50); }
 
 protected:
     void paintEvent(QPaintEvent *event) override;

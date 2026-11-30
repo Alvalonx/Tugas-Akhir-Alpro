@@ -5,6 +5,10 @@
 #include <QDate>
 #include <QLineEdit>
 #include <QComboBox>
+#include <QLabel>
+#include <QPushButton>
+#include <QCalendarWidget>
+#include <QVBoxLayout>
 
 #include "customWidgets.h"
 #include "BudgetService.h"
@@ -35,10 +39,12 @@ public:
 private:
     // Setup & Refresh UI
     void setupNavigation();
+    void setupHomeSubPages();
     void setupBudgetSubPages();
     void refreshAllUI(bool animateCharts = true);
-    void refreshCategoryPage(int pageIndex);
-    void rebuildPaginationButtons();
+    void refreshHomePeriodList();
+    void updateHomePeriodCalendarHighlights();
+    void refreshBudgetCategoriesList();
     void refreshExpensesList(const QDate &filterDate);
     void updateCalendarHighlights();
     void populateExpenseCategoriesForDate(const QDate &date);
@@ -59,18 +65,38 @@ private:
     Ui::NewExpensesPage *newExpensesUi;
 
     AnimatedStackedWidget *mainStack;
+    AnimatedStackedWidget *homeRightStack;
     AnimatedStackedWidget *budgetLeftStack;
     AnimatedStackedWidget *budgetRightStack;
 
-    DonutChartWidget *homeDonut;
+    HorizontalProgressBarWidget *homeMonthlyBar;
+    HorizontalProgressBarWidget *dailyExpenseBar;
     DonutChartWidget *budgetDonut;
 
+    // Homepage right card widgets
+    QLabel *lblHomePeriodRange;
+    QLabel *lblHomePeriodTotal;
+    QPushButton *btnSelectPeriod;
+    QVBoxLayout *homeExpensesItemsLayout;
+    QCalendarWidget *homePeriodCalendar;
+
+    // Budget subpage widgets
+    QLabel *lblBudgetTotalExact;
+    QLabel *lblBudgetSpentExact;
+    QLabel *lblBudgetRemainingExact;
     QLineEdit *inputEditTotalBudget;
+    QVBoxLayout *budgetCatItemsLayout;
     QLineEdit *inputNewCatName;
     QLineEdit *inputNewCatAmount;
     QComboBox *comboNewCatIcon;
 
-    int currentCategoryPage = 0;
+    // Period & pending expense date state
+    QDate m_periodStart;
+    QDate m_periodEnd;
+    QDate m_tempRangeStart;
+    QDate m_tempRangeEnd;
+    int m_rangeClickStep = 0;
+    QDate m_pendingExpenseDate;
 };
 
 #endif // MAINWINDOW_H

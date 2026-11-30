@@ -46,6 +46,8 @@ set(UI_FILES
     ui/budgetPage.ui
     ui/expensePage.ui
     ui/newExpensePage.ui
+    ui/newCategoryPage.ui
+    ui/totalBudgetPage.ui
 )
 
 set(RESOURCE_FILES

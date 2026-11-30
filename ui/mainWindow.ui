@@ -6,14 +6,14 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1024</width>
-    <height>720</height>
+    <width>1040</width>
+    <height>730</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
-    <width>880</width>
-    <height>620</height>
+    <width>900</width>
+    <height>640</height>
    </size>
   </property>
   <property name="windowTitle">
@@ -116,17 +116,31 @@ QLabel.currencyLabel {
     color: #21334E;
 }
 
+QLabel.metricRowLabel {
+    font-family: &quot;Plus Jakarta Sans&quot;, &quot;Segoe UI&quot;, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #21334E;
+}
+
+QLabel.metricRowValue {
+    font-family: &quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #21334E;
+}
+
 /* ===== PRIMARY &amp; SECONDARY BUTTONS ===== */
 QPushButton.primaryPillBtn {
     background-color: #50729D;
     color: #FFFFFF;
     border: none;
-    border-radius: 24px;
+    border-radius: 22px;
     font-family: &quot;Plus Jakarta Sans&quot;, &quot;Segoe UI&quot;, sans-serif;
-    font-size: 17px;
+    font-size: 14px;
     font-weight: 700;
-    padding: 10px 28px;
-    min-height: 32px;
+    padding: 9px 26px;
+    min-height: 26px;
 }
 
 QPushButton.primaryPillBtn:hover {
@@ -137,12 +151,32 @@ QPushButton.primaryPillBtn:pressed {
     background-color: #21334E;
 }
 
+QPushButton.periodPillBtn {
+    background-color: #50729D;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 18px;
+    font-family: &quot;Plus Jakarta Sans&quot;, &quot;Segoe UI&quot;, sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 8px 16px;
+    min-height: 22px;
+}
+
+QPushButton.periodPillBtn:hover {
+    background-color: #416088;
+}
+
+QPushButton.periodPillBtn:pressed {
+    background-color: #21334E;
+}
+
 QPushButton.backBtn {
     background-color: transparent;
     border: none;
     color: #21334E;
     font-family: &quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 800;
     padding: 6px 10px;
 }
@@ -151,35 +185,10 @@ QPushButton.backBtn:hover {
     color: #50729D;
 }
 
-/* ===== PAGINATION CIRCLES ===== */
-QPushButton.pageCircleBtn {
-    background-color: #F1F3F6;
-    color: #21334E;
-    border: 1px solid #DFE4EC;
-    border-radius: 23px;
-    min-width: 46px;
-    max-width: 46px;
-    min-height: 46px;
-    max-height: 46px;
-    font-family: &quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-QPushButton.pageCircleBtn:hover {
-    background-color: #DFE4EC;
-}
-
-QPushButton.pageCircleBtn:checked {
-    background-color: #50729D;
-    color: #FFFFFF;
-    border: none;
-}
-
 /* ===== FORM CONTROLS ===== */
 QLabel.formLabel {
     font-family: &quot;Plus Jakarta Sans&quot;, &quot;Segoe UI&quot;, sans-serif;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     color: #21334E;
 }
@@ -188,8 +197,9 @@ QLineEdit, QComboBox, QDateEdit, QTextEdit {
     background-color: #DFE4EC;
     color: #21334E;
     border: 2px solid #CFD7E3;
-    border-radius: 16px;
-    padding: 6px 14px;
+    border-radius: 20px;
+    padding: 8px 16px;
+    min-height: 24px;
     font-family: &quot;Plus Jakarta Sans&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 14px;
     font-weight: 600;
@@ -202,7 +212,45 @@ QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QTextEdit:focus {
 
 QComboBox::drop-down, QDateEdit::drop-down {
     border: none;
-    width: 28px;
+    width: 30px;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #F1F3F6;
+    color: #21334E;
+    border: 1.5px solid #CFD7E3;
+    border-radius: 12px;
+    selection-background-color: #50729D;
+    selection-color: #FFFFFF;
+    padding: 4px;
+}
+
+/* ===== SCROLLBARS ===== */
+QScrollArea {
+    background: transparent;
+    border: none;
+}
+
+QScrollBar:vertical {
+    background: transparent;
+    width: 6px;
+    margin: 4px 0 4px 0;
+}
+
+QScrollBar::handle:vertical {
+    background: #A5B8D4;
+    border-radius: 3px;
+    min-height: 24px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #50729D;
+}
+
+QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical,
+QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+    background: transparent;
+    height: 0px;
 }
 
 /* ===== FOOTER ===== */

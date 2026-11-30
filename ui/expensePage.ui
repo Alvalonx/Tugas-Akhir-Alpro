@@ -19,57 +19,68 @@
     <number>4</number>
    </property>
    <item>
-    <widget class="QFrame" name="datesCard">
-     <property name="class" stdset="0">
-      <string>surfaceCard</string>
+    <layout class="QVBoxLayout" name="expensesLeftColumn" stretch="1,0">
+     <property name="spacing">
+      <number>18</number>
      </property>
-     <layout class="QVBoxLayout" name="datesLayout" stretch="0,1,0">
-      <property name="spacing">
-       <number>14</number>
-      </property>
-      <property name="leftMargin">
-       <number>20</number>
-      </property>
-      <property name="topMargin">
-       <number>22</number>
-      </property>
-      <property name="rightMargin">
-       <number>20</number>
-      </property>
-      <property name="bottomMargin">
-       <number>22</number>
-      </property>
-      <item>
-       <widget class="QLabel" name="lblDatesTitle">
-        <property name="alignment">
-         <set>Qt::AlignCenter</set>
+     <item>
+      <widget class="QFrame" name="datesCard">
+       <property name="class" stdset="0">
+        <string>surfaceCard</string>
+       </property>
+       <layout class="QVBoxLayout" name="datesLayout" stretch="0,1">
+        <property name="spacing">
+         <number>10</number>
         </property>
-        <property name="text">
-         <string>DATES</string>
+        <property name="leftMargin">
+         <number>20</number>
         </property>
-        <property name="class" stdset="0">
-         <string>cardHeader</string>
+        <property name="topMargin">
+         <number>16</number>
         </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QCalendarWidget" name="calendarExpenses">
-        <property name="styleSheet">
-         <string notr="true">QCalendarWidget {
+        <property name="rightMargin">
+         <number>20</number>
+        </property>
+        <property name="bottomMargin">
+         <number>18</number>
+        </property>
+        <item>
+         <widget class="QLabel" name="lblDatesTitle">
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+          <property name="text">
+           <string>REPORT</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>cardHeader</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QCalendarWidget" name="calendarExpenses">
+          <property name="maximumSize">
+           <size>
+            <width>16777215</width>
+            <height>245</height>
+           </size>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">QCalendarWidget {
     background-color: #F1F3F6;
-    border: 1px solid #21334E;
+    border: 1.5px solid #21334E;
     border-radius: 16px;
 }
 QCalendarWidget QWidget#qt_calendar_navigationbar {
     background-color: #F1F3F6;
     border-top-left-radius: 16px;
     border-top-right-radius: 16px;
-    padding: 4px;
+    padding: 2px;
 }
 QCalendarWidget QToolButton {
     color: #21334E;
     font-weight: bold;
-    font-size: 13px;
+    font-size: 12px;
     background: transparent;
     border: none;
 }
@@ -79,7 +90,7 @@ QCalendarWidget QAbstractItemView:enabled {
     selection-background-color: #50729D;
     selection-color: #FFFFFF;
     outline: none;
-    font-size: 12px;
+    font-size: 11px;
 }
 QCalendarWidget QAbstractItemView::item:selected {
     background-color: #50729D;
@@ -89,30 +100,102 @@ QCalendarWidget QAbstractItemView::item:selected {
 QCalendarWidget QAbstractItemView:disabled {
     color: #A5B8D4;
 }</string>
+          </property>
+          <property name="gridVisible">
+           <bool>false</bool>
+          </property>
+          <property name="verticalHeaderFormat">
+           <enum>QCalendarWidget::NoVerticalHeader</enum>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="dailyReportCard">
+       <property name="class" stdset="0">
+        <string>surfaceCard</string>
+       </property>
+       <layout class="QVBoxLayout" name="dailyReportLayout">
+        <property name="spacing">
+         <number>10</number>
         </property>
-        <property name="gridVisible">
-         <bool>false</bool>
+        <property name="leftMargin">
+         <number>22</number>
         </property>
-        <property name="verticalHeaderFormat">
-         <enum>QCalendarWidget::NoVerticalHeader</enum>
+        <property name="topMargin">
+         <number>16</number>
         </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="btnNewExpense">
-        <property name="cursor">
-         <cursorShape>PointingHandCursor</cursorShape>
+        <property name="rightMargin">
+         <number>22</number>
         </property>
-        <property name="text">
-         <string>NEW EXPENSE</string>
+        <property name="bottomMargin">
+         <number>18</number>
         </property>
-        <property name="class" stdset="0">
-         <string>primaryPillBtn</string>
-        </property>
-       </widget>
-      </item>
-     </layout>
-    </widget>
+        <item>
+         <widget class="QLabel" name="lblDailyReportTitle">
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+          <property name="text">
+           <string>DAILY REPORT</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>subCardHeader</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="lblDailyTotalSub">
+          <property name="styleSheet">
+           <string notr="true">font-size: 11px; font-weight: 800; color: #21334E;</string>
+          </property>
+          <property name="text">
+           <string>TOTAL EXPENSES</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QVBoxLayout" name="dailyExpenseBarLayout">
+          <property name="spacing">
+           <number>0</number>
+          </property>
+         </layout>
+        </item>
+        <item>
+         <widget class="QLabel" name="lblDailyExpenseAmount">
+          <property name="text">
+           <string>Rp.0,00</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>currencyLabel</string>
+          </property>
+         </widget>
+        </item>
+        <item alignment="Qt::AlignHCenter">
+         <widget class="QPushButton" name="btnNewExpense">
+          <property name="minimumSize">
+           <size>
+            <width>180</width>
+            <height>40</height>
+           </size>
+          </property>
+          <property name="cursor">
+           <cursorShape>PointingHandCursor</cursorShape>
+          </property>
+          <property name="text">
+           <string>NEW EXPENSE</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>primaryPillBtn</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
     <widget class="QFrame" name="expensesListCard">
@@ -166,7 +249,7 @@ QCalendarWidget QAbstractItemView:disabled {
            <string notr="true">color: #50729D; font-weight: 700; font-size: 13px;</string>
           </property>
           <property name="text">
-           <string>All Dates</string>
+           <string>Today</string>
           </property>
          </widget>
         </item>

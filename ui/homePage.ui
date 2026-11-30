@@ -19,114 +19,160 @@
     <number>4</number>
    </property>
    <item>
-    <widget class="QFrame" name="homeLeftCard">
-     <property name="class" stdset="0">
-      <string>surfaceCard</string>
+    <layout class="QVBoxLayout" name="homeLeftColumn" stretch="0,1">
+     <property name="spacing">
+      <number>18</number>
      </property>
-     <layout class="QVBoxLayout" name="homeLeftLayout" stretch="1,0,0">
-      <property name="spacing">
-       <number>14</number>
-      </property>
-      <property name="leftMargin">
-       <number>24</number>
-      </property>
-      <property name="topMargin">
-       <number>24</number>
-      </property>
-      <property name="rightMargin">
-       <number>24</number>
-      </property>
-      <property name="bottomMargin">
-       <number>24</number>
-      </property>
-      <item>
-       <widget class="QWidget" name="homeDonutContainer" native="true">
-        <layout class="QVBoxLayout" name="homeDonutLayout">
-         <property name="leftMargin">
-          <number>0</number>
-         </property>
-         <property name="topMargin">
-          <number>0</number>
-         </property>
-         <property name="rightMargin">
-          <number>0</number>
-         </property>
-         <property name="bottomMargin">
-          <number>0</number>
-         </property>
-        </layout>
-       </widget>
-      </item>
-      <item>
-       <widget class="QLabel" name="lblHomeBudgetAmount">
-        <property name="alignment">
-         <set>Qt::AlignCenter</set>
+     <item>
+      <widget class="QFrame" name="homeReportCard">
+       <property name="class" stdset="0">
+        <string>surfaceCard</string>
+       </property>
+       <layout class="QVBoxLayout" name="homeReportLayout">
+        <property name="spacing">
+         <number>10</number>
         </property>
-        <property name="text">
-         <string>Rp.1.540.000,00</string>
+        <property name="leftMargin">
+         <number>24</number>
         </property>
-        <property name="class" stdset="0">
-         <string>currencyLabel</string>
+        <property name="topMargin">
+         <number>18</number>
         </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="btnViewExpenses">
-        <property name="cursor">
-         <cursorShape>PointingHandCursor</cursorShape>
+        <property name="rightMargin">
+         <number>24</number>
         </property>
-        <property name="text">
-         <string>VIEW EXPENSES</string>
+        <property name="bottomMargin">
+         <number>18</number>
         </property>
-        <property name="class" stdset="0">
-         <string>primaryPillBtn</string>
+        <item>
+         <widget class="QLabel" name="lblHomeReportTitle">
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+          <property name="text">
+           <string>Report</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>cardHeader</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLabel" name="lblHomeMonthlySub">
+          <property name="styleSheet">
+           <string notr="true">font-size: 12px; font-weight: 800; color: #21334E;</string>
+          </property>
+          <property name="text">
+           <string>TOTAL MONTHLY EXPENSES</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QVBoxLayout" name="homeMonthlyBarLayout">
+          <property name="spacing">
+           <number>0</number>
+          </property>
+         </layout>
+        </item>
+        <item>
+         <widget class="QLabel" name="lblHomeMonthlySpent">
+          <property name="text">
+           <string>Rp.0,00</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>currencyLabel</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QFrame" name="homeCategoryCard">
+       <property name="class" stdset="0">
+        <string>surfaceCard</string>
+       </property>
+       <layout class="QVBoxLayout" name="homeCategoryCardLayout" stretch="0,1">
+        <property name="spacing">
+         <number>12</number>
         </property>
-       </widget>
-      </item>
-     </layout>
-    </widget>
+        <property name="leftMargin">
+         <number>22</number>
+        </property>
+        <property name="topMargin">
+         <number>18</number>
+        </property>
+        <property name="rightMargin">
+         <number>20</number>
+        </property>
+        <property name="bottomMargin">
+         <number>18</number>
+        </property>
+        <item>
+         <widget class="QLabel" name="lblHomeCatTitle">
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+          <property name="text">
+           <string>EXPENSES BY CATEGORY</string>
+          </property>
+          <property name="class" stdset="0">
+           <string>subCardHeader</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QScrollArea" name="homeCategoryScrollArea">
+          <property name="styleSheet">
+           <string notr="true">QScrollArea, QWidget#homeCategoryScrollContent { background: transparent; border: none; }</string>
+          </property>
+          <property name="widgetResizable">
+           <bool>true</bool>
+          </property>
+          <widget class="QWidget" name="homeCategoryScrollContent">
+           <layout class="QVBoxLayout" name="homeCategoryListLayout">
+            <property name="spacing">
+             <number>10</number>
+            </property>
+            <property name="leftMargin">
+             <number>2</number>
+            </property>
+            <property name="topMargin">
+             <number>2</number>
+            </property>
+            <property name="rightMargin">
+             <number>6</number>
+            </property>
+            <property name="bottomMargin">
+             <number>2</number>
+            </property>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item>
     <widget class="QFrame" name="homeRightCard">
      <property name="class" stdset="0">
       <string>surfaceCard</string>
      </property>
-     <layout class="QVBoxLayout" name="homeRightLayout" stretch="0,1">
-      <property name="spacing">
-       <number>16</number>
-      </property>
+     <layout class="QVBoxLayout" name="homeRightCardLayout">
       <property name="leftMargin">
-       <number>28</number>
+       <number>0</number>
       </property>
       <property name="topMargin">
-       <number>24</number>
+       <number>0</number>
       </property>
       <property name="rightMargin">
-       <number>28</number>
+       <number>0</number>
       </property>
       <property name="bottomMargin">
-       <number>24</number>
+       <number>0</number>
       </property>
-      <item>
-       <widget class="QLabel" name="lblHomeCatTitle">
-        <property name="alignment">
-         <set>Qt::AlignCenter</set>
-        </property>
-        <property name="text">
-         <string>BUDGET CATEGORY</string>
-        </property>
-        <property name="class" stdset="0">
-         <string>cardHeader</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <layout class="QVBoxLayout" name="homeCategoryListLayout">
-        <property name="spacing">
-         <number>14</number>
-        </property>
-       </layout>
-      </item>
      </layout>
     </widget>
    </item>

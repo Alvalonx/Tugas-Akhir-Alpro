@@ -65,6 +65,13 @@ QIcon createVectorIcon(const QString &iconKey, const QColor &color, int size)
         hand.lineTo(s * 0.34, s * 0.74);
         hand.closeSubpath();
         p.drawPath(hand);
+    } else if (iconKey == "calendar") {
+        p.setBrush(color);
+        p.drawRoundedRect(QRectF(s * 0.18, s * 0.24, s * 0.64, s * 0.58), 4, 4);
+        p.drawLine(QPointF(s * 0.34, s * 0.16), QPointF(s * 0.34, s * 0.28));
+        p.drawLine(QPointF(s * 0.66, s * 0.16), QPointF(s * 0.66, s * 0.28));
+        p.setPen(QPen(QColor("#50729D"), 1.6));
+        p.drawLine(QPointF(s * 0.20, s * 0.40), QPointF(s * 0.80, s * 0.40));
     } else if (iconKey == "shopping") {
         p.setBrush(color);
         p.drawRoundedRect(QRectF(s * 0.24, s * 0.36, s * 0.52, s * 0.44), 4, 4);
@@ -88,6 +95,33 @@ QIcon createVectorIcon(const QString &iconKey, const QColor &color, int size)
         p.drawRoundedRect(QRectF(s * 0.26, s * 0.22, s * 0.48, s * 0.56), 4, 4);
         p.setBrush(QColor("#F1F3F6"));
         p.drawRect(QRectF(s * 0.46, s * 0.22, s * 0.12, s * 0.22));
+    } else if (iconKey == "placeholder_6") {
+        // Placeholder icon #6 (Star / Reward) - replace with custom asset later
+        p.setBrush(color);
+        QPainterPath star;
+        for (int i = 0; i < 5; ++i) {
+            double outerAngle = qDegreesToRadians(-90.0 + i * 72.0);
+            double innerAngle = qDegreesToRadians(-90.0 + i * 72.0 + 36.0);
+            QPointF outerPt(s * 0.50 + s * 0.30 * qCos(outerAngle),
+                            s * 0.50 + s * 0.30 * qSin(outerAngle));
+            QPointF innerPt(s * 0.50 + s * 0.13 * qCos(innerAngle),
+                            s * 0.50 + s * 0.13 * qSin(innerAngle));
+            if (i == 0) star.moveTo(outerPt);
+            else star.lineTo(outerPt);
+            star.lineTo(innerPt);
+        }
+        star.closeSubpath();
+        p.drawPath(star);
+    } else if (iconKey == "placeholder_7") {
+        // Placeholder icon #7 (Diamond / Tag) - replace with custom asset later
+        p.setBrush(color);
+        QPainterPath diamond;
+        diamond.moveTo(s * 0.50, s * 0.20);
+        diamond.lineTo(s * 0.78, s * 0.50);
+        diamond.lineTo(s * 0.50, s * 0.80);
+        diamond.lineTo(s * 0.22, s * 0.50);
+        diamond.closeSubpath();
+        p.drawPath(diamond);
     } else {
         p.setBrush(color);
         p.drawEllipse(QPointF(s * 0.50, s * 0.50), s * 0.26, s * 0.26);
@@ -233,7 +267,7 @@ void DonutChartWidget::paintEvent(QPaintEvent *)
     }
 
     QFont font("Space Grotesk");
-    font.setPixelSize(qMax(16, qRound(side * 0.145)));
+    font.setPixelSize(qMax(16, qRound(side * 0.15)));
     font.setBold(true);
     p.setFont(font);
     p.setPen(QColor("#21334E"));
@@ -241,7 +275,91 @@ void DonutChartWidget::paintEvent(QPaintEvent *)
 }
 
 // ============================================================================
-// 3. CategoryPillWidget
+// 3. HorizontalProgressBarWidget (Monthly & Daily Report Pill Bar)
+// ============================================================================
+HorizontalProgressBarWidget::HorizontalProgressBarWidget(QWidget *parent)
+    : QWidget(parent)
+{
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    setMinimumHeight(34);
+    setMaximumHeight(40);
+
+    m_anim = new QPropertyAnimation(this, "animatedRatio", this);
+    m_anim->setDuration(600);
+    m_anim->setEasingCurve(QEasingCurve::OutCubic);
+    applySoftShadow(this, 14, 3);
+}
+
+void HorizontalProgressBarWidget::setPercent(int spentPercent, bool animate)
+{
+    m_targetPercent = qBound(0, spentPercent, 100);
+    if (!animate) {
+        m_animatedRatio = m_targetPercent / 100.0;
+        update();
+        return;
+    }
+    replayAnimation();
+}
+
+void HorizontalProgressBarWidget::replayAnimation()
+{
+    m_anim->stop();
+    m_anim->setStartValue(0.0);
+    m_anim->setEndValue(m_targetPercent / 100.0);
+    m_anim->start();
+}
+
+void HorizontalProgressBarWidget::setAnimatedRatio(double ratio)
+{
+    m_animatedRatio = ratio;
+    update();
+}
+
+void HorizontalProgressBarWidget::paintEvent(QPaintEvent *)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing, true);
+
+    QRectF outerRect(2.0, 2.0, width() - 4.0, height() - 4.0);
+    if (outerRect.width() < 80) return;
+    qreal radius = outerRect.height() / 2.0;
+
+    // Outer track: Slate Blue (#50729D) -> Remaining %
+    p.setPen(Qt::NoPen);
+    p.setBrush(QColor("#50729D"));
+    p.drawRoundedRect(outerRect, radius, radius);
+
+    // Inner white pill -> Spent %
+    qreal minInnerW = 54.0;
+    qreal maxInnerW = outerRect.width() - 50.0;
+    qreal innerW = minInnerW + (maxInnerW - minInnerW) * qBound(0.0, m_animatedRatio, 1.0);
+    innerW = qBound(minInnerW, innerW, qMax(minInnerW, maxInnerW));
+
+    QRectF innerRect(outerRect.x(), outerRect.y(), innerW, outerRect.height());
+    p.setPen(QPen(QColor("#DFE4EC"), 1.2));
+    p.setBrush(QColor("#FFFFFF"));
+    p.drawRoundedRect(innerRect, radius, radius);
+
+    int remPercent = 100 - m_targetPercent;
+
+    QFont pctFont("Space Grotesk");
+    pctFont.setPixelSize(12);
+    pctFont.setBold(true);
+    p.setFont(pctFont);
+
+    // Left percentage (Spent %)
+    p.setPen(QColor("#21334E"));
+    p.drawText(QRectF(innerRect.x() + 14.0, innerRect.y(), innerRect.width() - 20.0, innerRect.height()),
+               Qt::AlignLeft | Qt::AlignVCenter, QString("%1%").arg(m_targetPercent));
+
+    // Right percentage (Remaining %)
+    p.setPen(QColor("#FFFFFF"));
+    p.drawText(QRectF(outerRect.right() - 48.0, outerRect.y(), 36.0, outerRect.height()),
+               Qt::AlignRight | Qt::AlignVCenter, QString("%1%").arg(remPercent));
+}
+
+// ============================================================================
+// 4. CategoryPillWidget
 // ============================================================================
 CategoryPillWidget::CategoryPillWidget(const QString &name,
                                        const QString &amountText,
@@ -255,8 +373,8 @@ CategoryPillWidget::CategoryPillWidget(const QString &name,
     , m_iconKey(iconKey)
 {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    setMinimumHeight(56);
-    setMaximumHeight(64);
+    setMinimumHeight(52);
+    setMaximumHeight(58);
 
     m_anim = new QPropertyAnimation(this, "animatedRatio", this);
     m_anim->setDuration(550);
@@ -298,19 +416,19 @@ void CategoryPillWidget::paintEvent(QPaintEvent *)
                  qRound(circleRect.center().y() - iconPix.height() / 2.0),
                  iconPix);
 
-    qreal pillX = circleSize + 16.0;
+    qreal pillX = circleSize + 14.0;
     qreal pillW = width() - pillX - 2.0;
     if (pillW < 100) return;
 
-    QRectF outerPill(pillX, y + 3.0, pillW, h - 6.0);
+    QRectF outerPill(pillX, y + 2.0, pillW, h - 4.0);
     qreal radius = outerPill.height() / 2.0;
 
     p.setPen(Qt::NoPen);
     p.setBrush(QColor("#50729D"));
     p.drawRoundedRect(outerPill, radius, radius);
 
-    qreal minInnerW = qMin(pillW * 0.72, 132.0);
-    qreal maxInnerW = pillW - 56.0;
+    qreal minInnerW = qMin(pillW * 0.68, 128.0);
+    qreal maxInnerW = pillW - 52.0;
     qreal innerW = minInnerW + (maxInnerW - minInnerW) * m_animatedRatio;
     innerW = qBound(minInnerW, innerW, qMax(minInnerW, maxInnerW));
 
@@ -320,32 +438,32 @@ void CategoryPillWidget::paintEvent(QPaintEvent *)
     p.drawRoundedRect(innerPill, radius, radius);
 
     QFont nameFont("Plus Jakarta Sans");
-    nameFont.setPixelSize(14);
+    nameFont.setPixelSize(13);
     nameFont.setBold(true);
     p.setFont(nameFont);
     p.setPen(QColor("#21334E"));
-    p.drawText(QRectF(innerPill.x() + 18, innerPill.y() + 6, innerPill.width() - 24, 20),
+    p.drawText(QRectF(innerPill.x() + 16, innerPill.y() + 4, innerPill.width() - 22, 18),
                Qt::AlignLeft | Qt::AlignVCenter, m_name);
 
     QFont amtFont("Space Grotesk");
-    amtFont.setPixelSize(11);
+    amtFont.setPixelSize(10);
     amtFont.setBold(true);
     p.setFont(amtFont);
     p.setPen(QColor("#21334E"));
-    p.drawText(QRectF(innerPill.x() + 18, innerPill.y() + 24, innerPill.width() - 24, 18),
+    p.drawText(QRectF(innerPill.x() + 16, innerPill.y() + 21, innerPill.width() - 22, 16),
                Qt::AlignLeft | Qt::AlignVCenter, m_amountText);
 
     QFont pctFont("Space Grotesk");
-    pctFont.setPixelSize(13);
+    pctFont.setPixelSize(12);
     pctFont.setBold(true);
     p.setFont(pctFont);
     p.setPen(QColor("#FFFFFF"));
-    p.drawText(QRectF(outerPill.right() - 54, outerPill.y(), 42, outerPill.height()),
+    p.drawText(QRectF(outerPill.right() - 50, outerPill.y(), 38, outerPill.height()),
                Qt::AlignRight | Qt::AlignVCenter, QString("%1%").arg(m_percent));
 }
 
 // ============================================================================
-// 4. ExpenseItemWidget (Tanpa tombol edit pensil)
+// 5. ExpenseItemWidget (No Edit Pencil Icon)
 // ============================================================================
 ExpenseItemWidget::ExpenseItemWidget(const QString &category,
                                      const QString &itemName,
@@ -362,14 +480,14 @@ ExpenseItemWidget::ExpenseItemWidget(const QString &category,
     pill->setStyleSheet(
         "QFrame { background-color: #F1F3F6; border: 1.5px solid #DFE4EC; border-radius: 26px; }"
     );
-    pill->setMinimumHeight(54);
+    pill->setMinimumHeight(52);
     if (!description.trimmed().isEmpty()) {
         pill->setToolTip(description);
     }
     applySoftShadow(pill, 14, 3);
 
     auto *row = new QHBoxLayout(pill);
-    row->setContentsMargins(16, 6, 20, 6);
+    row->setContentsMargins(16, 6, 22, 6);
     row->setSpacing(12);
 
     auto *iconLbl = new QLabel(pill);
@@ -379,9 +497,9 @@ ExpenseItemWidget::ExpenseItemWidget(const QString &category,
     auto *textCol = new QVBoxLayout();
     textCol->setSpacing(0);
     auto *lblCat = new QLabel(category, pill);
-    lblCat->setStyleSheet("border: none; background: transparent; font-size: 14px; font-weight: 800; color: #21334E;");
+    lblCat->setStyleSheet("border: none; background: transparent; font-family: 'Plus Jakarta Sans'; font-size: 14px; font-weight: 800; color: #21334E;");
     auto *lblItem = new QLabel(itemName, pill);
-    lblItem->setStyleSheet("border: none; background: transparent; font-size: 11px; font-weight: 600; color: #50729D;");
+    lblItem->setStyleSheet("border: none; background: transparent; font-family: 'Plus Jakarta Sans'; font-size: 11px; font-weight: 600; color: #50729D;");
     textCol->addWidget(lblCat);
     textCol->addWidget(lblItem);
 
