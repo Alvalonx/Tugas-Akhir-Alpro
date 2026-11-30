@@ -78,7 +78,13 @@ QCalendarWidget QAbstractItemView:enabled {
     color: #21334E;
     selection-background-color: #50729D;
     selection-color: #FFFFFF;
+    outline: none;
     font-size: 12px;
+}
+QCalendarWidget QAbstractItemView::item:selected {
+    background-color: #50729D;
+    color: #FFFFFF;
+    border-radius: 6px;
 }
 QCalendarWidget QAbstractItemView:disabled {
     color: #A5B8D4;

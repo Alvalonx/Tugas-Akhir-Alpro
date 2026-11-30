@@ -31,11 +31,11 @@
 QMainWindow, QWidget#centralwidget {
     background-color: #F1F3F6;
     color: #21334E;
-    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    font-family: &quot;Plus Jakarta Sans&quot;, &quot;Segoe UI&quot;, sans-serif;
 }
 
 QLabel#lblAppTitle {
-    font-family: "Space Grotesk", "Segoe UI", sans-serif;
+    font-family: &quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 42px;
     font-weight: 800;
     color: #21334E;
@@ -47,7 +47,7 @@ QLabel#lblPageBadge {
     border: 1px solid #DFE4EC;
     border-radius: 18px;
     padding: 6px 28px;
-    font-family: "Space Grotesk", "Segoe UI", sans-serif;
+    font-family: &quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 16px;
     font-weight: 700;
     color: #21334E;
@@ -96,21 +96,21 @@ QFrame.surfaceCard {
 }
 
 QLabel.cardHeader {
-    font-family: "Space Grotesk", "Segoe UI", sans-serif;
+    font-family: &quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 24px;
     font-weight: 800;
     color: #21334E;
 }
 
 QLabel.subCardHeader {
-    font-family: "Space Grotesk", "Segoe UI", sans-serif;
+    font-family: &quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 16px;
     font-weight: 800;
     color: #21334E;
 }
 
 QLabel.currencyLabel {
-    font-family: "Space Grotesk", "Segoe UI", sans-serif;
+    font-family: &quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 16px;
     font-weight: 700;
     color: #21334E;
@@ -122,7 +122,7 @@ QPushButton.primaryPillBtn {
     color: #FFFFFF;
     border: none;
     border-radius: 24px;
-    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    font-family: &quot;Plus Jakarta Sans&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 17px;
     font-weight: 700;
     padding: 10px 28px;
@@ -141,7 +141,7 @@ QPushButton.backBtn {
     background-color: transparent;
     border: none;
     color: #21334E;
-    font-family: "Space Grotesk", "Segoe UI", sans-serif;
+    font-family: &quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 20px;
     font-weight: 800;
     padding: 6px 10px;
@@ -161,7 +161,7 @@ QPushButton.pageCircleBtn {
     max-width: 46px;
     min-height: 46px;
     max-height: 46px;
-    font-family: "Space Grotesk", "Segoe UI", sans-serif;
+    font-family: &quot;Space Grotesk&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 16px;
     font-weight: 700;
 }
@@ -178,7 +178,7 @@ QPushButton.pageCircleBtn:checked {
 
 /* ===== FORM CONTROLS ===== */
 QLabel.formLabel {
-    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    font-family: &quot;Plus Jakarta Sans&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 16px;
     font-weight: 700;
     color: #21334E;
@@ -190,7 +190,7 @@ QLineEdit, QComboBox, QDateEdit, QTextEdit {
     border: 2px solid #CFD7E3;
     border-radius: 16px;
     padding: 6px 14px;
-    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    font-family: &quot;Plus Jakarta Sans&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 14px;
     font-weight: 600;
 }
@@ -217,7 +217,7 @@ QLabel#lblBottomQuote {
 }
 
 QLabel#lblBottomStatus {
-    font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+    font-family: &quot;Plus Jakarta Sans&quot;, &quot;Segoe UI&quot;, sans-serif;
     font-size: 20px;
     font-weight: 800;
     color: #21334E;
@@ -253,7 +253,7 @@ QLabel#lblBottomStatus {
       <item>
        <spacer name="headerSpacer">
         <property name="orientation">
-         <enum>Qt::Horizontal</enum>
+         <enum>Qt::Orientation::Horizontal</enum>
         </property>
         <property name="sizeHint" stdset="0">
          <size>
@@ -265,18 +265,18 @@ QLabel#lblBottomStatus {
       </item>
       <item>
        <widget class="QLabel" name="lblPageBadge">
-        <property name="alignment">
-         <set>Qt::AlignCenter</set>
-        </property>
         <property name="text">
          <string>HOMEPAGE</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignmentFlag::AlignCenter</set>
         </property>
        </widget>
       </item>
       <item>
        <widget class="QFrame" name="topCircleDecor">
         <property name="frameShape">
-         <enum>QFrame::NoFrame</enum>
+         <enum>QFrame::Shape::NoFrame</enum>
         </property>
        </widget>
       </item>
@@ -287,8 +287,14 @@ QLabel#lblBottomStatus {
       <property name="spacing">
        <number>24</number>
       </property>
-      <item>
+      <item alignment="Qt::AlignmentFlag::AlignVCenter">
        <widget class="QFrame" name="sidebarFrame">
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Fixed" vsizetype="Maximum">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
         <property name="minimumSize">
          <size>
           <width>76</width>
@@ -298,12 +304,12 @@ QLabel#lblBottomStatus {
         <property name="maximumSize">
          <size>
           <width>76</width>
-          <height>16777215</height>
+          <height>15777215</height>
          </size>
         </property>
         <layout class="QVBoxLayout" name="sidebarLayout">
          <property name="spacing">
-          <number>18</number>
+          <number>12</number>
          </property>
          <property name="leftMargin">
           <number>6</number>
@@ -340,19 +346,6 @@ QLabel#lblBottomStatus {
           </widget>
          </item>
          <item>
-          <spacer name="navSpacer1">
-           <property name="orientation">
-            <enum>Qt::Vertical</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>20</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-         <item>
           <widget class="QPushButton" name="btnNavBudget">
            <property name="cursor">
             <cursorShape>PointingHandCursor</cursorShape>
@@ -370,19 +363,6 @@ QLabel#lblBottomStatus {
             <string>sideNavBtn</string>
            </property>
           </widget>
-         </item>
-         <item>
-          <spacer name="navSpacer2">
-           <property name="orientation">
-            <enum>Qt::Vertical</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>20</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
          </item>
          <item>
           <widget class="QPushButton" name="btnNavExpenses">
@@ -447,14 +427,14 @@ QLabel#lblBottomStatus {
       <item>
        <widget class="QFrame" name="bottomCircleDecor">
         <property name="frameShape">
-         <enum>QFrame::NoFrame</enum>
+         <enum>QFrame::Shape::NoFrame</enum>
         </property>
        </widget>
       </item>
       <item>
        <spacer name="footerSpacer">
         <property name="orientation">
-         <enum>Qt::Horizontal</enum>
+         <enum>Qt::Orientation::Horizontal</enum>
         </property>
         <property name="sizeHint" stdset="0">
          <size>

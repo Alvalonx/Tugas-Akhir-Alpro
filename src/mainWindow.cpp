@@ -82,7 +82,12 @@ MainWindow::MainWindow(BudgetService &budgets,
     newExpensesUi->inputExpDate->setDate(today);
 
     connect(expensesUi->calendarExpenses, &QCalendarWidget::clicked, this, [this](const QDate &date) {
+        updateCalendarHighlights();
         refreshExpensesList(date);
+    });
+
+    connect(expensesUi->calendarExpenses, &QCalendarWidget::selectionChanged, this, [this]() {
+        updateCalendarHighlights();
     });
 
     connect(expensesUi->calendarExpenses, &QCalendarWidget::currentPageChanged, this, [this](int, int) {
@@ -511,6 +516,16 @@ void MainWindow::updateCalendarHighlights()
             expensesUi->calendarExpenses->setDateTextFormat(e.date, hasExpFormat);
             markedDates.insert(e.date);
         }
+    }
+
+    // Highlight tanggal yang sedang dipilih agar selalu terlihat jelas
+    QDate selectedDate = expensesUi->calendarExpenses->selectedDate();
+    if (selectedDate.isValid()) {
+        QTextCharFormat selectedFormat;
+        selectedFormat.setFontWeight(QFont::Bold);
+        selectedFormat.setForeground(QColor("#FFFFFF"));
+        selectedFormat.setBackground(QColor("#50729D"));
+        expensesUi->calendarExpenses->setDateTextFormat(selectedDate, selectedFormat);
     }
 }
 
